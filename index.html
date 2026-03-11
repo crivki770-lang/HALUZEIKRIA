@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+<title>חַלּוּצֵי הַקְּרִיאָה</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Varela+Round&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{--gold:#FFD700;--pink:#FF6B9D;--teal:#4ECDC4;--orange:#FF8E53;--purple:#A78BFA;--green:#44AF69;--dark:#1a0533;}
+body{font-family:'Varela Round',sans-serif;direction:rtl;background:var(--dark);min-height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:none;}
+#stars{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+.star{position:absolute;background:white;border-radius:50%;animation:twinkle var(--d) ease-in-out infinite alternate;}
+@keyframes twinkle{from{opacity:0.15;transform:scale(1);}to{opacity:1;transform:scale(1.5);}}
+#game{position:relative;z-index:1;width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;}
+.screen{display:none;width:100%;height:100%;position:absolute;top:0;left:0;align-items:center;justify-content:center;flex-direction:column;}
+.screen.active{display:flex;}
+@keyframes floatIn{from{opacity:0;transform:translateY(40px);}to{opacity:1;transform:translateY(0);}}
+@keyframes bounce{from{transform:translateY(0);}to{transform:translateY(-14px);}}
+@keyframes popBig{0%{transform:translate(-50%,-50%) scale(0);}60%{transform:translate(-50%,-50%) scale(1.3);}100%{transform:translate(-50%,-50%) scale(1);}}
+@keyframes flash{0%{opacity:1;}100%{opacity:0;}}
+
+/* ── ENTRY ── */
+#screen-entry{background:radial-gradient(ellipse at center,#2d0b5c 0%,var(--dark) 70%);}
+.entry-card{background:rgba(255,255,255,0.07);border:2px solid rgba(255,255,255,0.15);backdrop-filter:blur(20px);border-radius:40px;padding:44px 52px;text-align:center;max-width:460px;width:92%;box-shadow:0 30px 80px rgba(0,0,0,0.5);animation:floatIn 0.6s ease;}
+.entry-title{font-family:'Fredoka One',sans-serif;font-size:48px;background:linear-gradient(135deg,var(--gold),var(--pink),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px;line-height:1.1;}
+.entry-sub{color:rgba(255,255,255,0.6);font-size:17px;margin-bottom:30px;}
+.entry-input{width:100%;padding:16px 22px;font-size:21px;background:rgba(255,255,255,0.1);border:2px solid rgba(255,255,255,0.2);color:white;border-radius:18px;text-align:center;font-family:'Varela Round',sans-serif;outline:none;margin-bottom:18px;transition:border-color 0.3s;}
+.entry-input::placeholder{color:rgba(255,255,255,0.4);}
+.entry-input:focus{border-color:var(--gold);}
+.btn-start{width:100%;padding:18px;font-size:24px;font-family:'Fredoka One',sans-serif;background:linear-gradient(135deg,var(--pink),var(--orange));color:white;border:none;border-radius:18px;cursor:pointer;box-shadow:0 8px 30px rgba(255,107,157,0.45);transition:all 0.2s;}
+.btn-start:hover,.btn-start:active{transform:scale(1.04);filter:brightness(1.1);}
+
+/* ── HUD ── */
+#hud{position:fixed;top:0;left:0;right:0;height:60px;background:rgba(0,0,0,0.55);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:space-between;padding:0 18px;z-index:100;border-bottom:1px solid rgba(255,255,255,0.1);}
+#hud.visible{display:flex;}
+.hud-name{color:var(--gold);font-size:16px;font-weight:bold;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.hud-score{background:linear-gradient(135deg,var(--pink),var(--orange));color:white;padding:6px 18px;border-radius:50px;font-size:19px;font-weight:bold;}
+.hud-progress{display:flex;gap:7px;align-items:center;}
+.hud-dot{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,0.2);transition:all 0.3s;}
+.hud-dot.done{background:var(--teal);}
+.hud-dot.active{background:var(--gold);box-shadow:0 0 8px var(--gold);}
+
+/* ── INTRO ── */
+#screen-intro{background:radial-gradient(ellipse at center,#0d1b2a,var(--dark));}
+.intro-card{text-align:center;animation:floatIn 0.5s ease;padding:20px;}
+.intro-cat-icon{font-size:100px;margin-bottom:12px;animation:bounce 1s ease infinite alternate;}
+.intro-cat-name{font-family:'Fredoka One',sans-serif;font-size:44px;color:white;margin-bottom:6px;}
+.intro-cat-desc{color:rgba(255,255,255,0.6);font-size:20px;margin-bottom:32px;max-width:320px;}
+.btn-go{padding:18px 54px;font-size:26px;font-family:'Fredoka One',sans-serif;background:linear-gradient(135deg,var(--teal),var(--green));color:white;border:none;border-radius:50px;cursor:pointer;box-shadow:0 8px 28px rgba(78,205,196,0.45);transition:all 0.2s;}
+.btn-go:hover,.btn-go:active{transform:scale(1.05);}
+
+/* ── TUTORIAL ── */
+#tutorial-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.82);z-index:800;display:none;align-items:center;justify-content:center;flex-direction:column;}
+#tutorial-overlay.show{display:flex;}
+.tutorial-box{background:rgba(255,255,255,0.1);border:2px solid rgba(255,255,255,0.2);border-radius:32px;padding:36px 40px;text-align:center;max-width:400px;width:90%;animation:floatIn 0.4s ease;}
+.tut-icon{font-size:72px;margin-bottom:10px;}
+.tut-title{font-family:'Fredoka One',sans-serif;font-size:34px;color:var(--gold);margin-bottom:8px;}
+.tut-body{color:rgba(255,255,255,0.85);font-size:17px;line-height:1.6;margin-bottom:22px;}
+.tut-controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:22px;}
+.tut-key{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);border-radius:10px;padding:7px 13px;color:white;font-size:14px;}
+.btn-got-it{padding:13px 42px;font-size:22px;font-family:'Fredoka One',sans-serif;background:linear-gradient(135deg,var(--gold),var(--orange));color:white;border:none;border-radius:50px;cursor:pointer;transition:all 0.2s;}
+.btn-got-it:hover{transform:scale(1.04);}
+
+/* ── BALLOONS ── */
+#screen-balloons{background:linear-gradient(180deg,#87CEEB 0%,#B0E0FF 50%,#E0F4FF 100%);overflow:hidden;}
+#balloons-sentence{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);background:white;border-radius:22px;padding:18px 34px;font-size:28px;font-weight:bold;color:#333;box-shadow:0 8px 28px rgba(0,0,0,0.14);text-align:center;z-index:10;max-width:90vw;}
+#balloons-qnum{position:absolute;top:70px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,0.8);border-radius:50px;padding:7px 22px;font-size:17px;color:#555;font-weight:bold;}
+.balloon-wrap{position:absolute;bottom:-180px;cursor:pointer;animation:floatUp var(--speed) linear infinite;animation-delay:var(--delay);z-index:5;}
+@keyframes floatUp{0%{bottom:-180px;opacity:0;}5%{opacity:1;}95%{opacity:1;}100%{bottom:110vh;opacity:0;}}
+.balloon-body{width:86px;height:105px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold;color:white;text-shadow:0 2px 4px rgba(0,0,0,0.3);cursor:pointer;box-shadow:inset -8px -8px 16px rgba(0,0,0,0.2),inset 4px 4px 8px rgba(255,255,255,0.4);transition:transform 0.15s;padding:8px;text-align:center;line-height:1.2;}
+.balloon-body:hover,.balloon-body:active{transform:scale(1.12);}
+.balloon-string{width:2px;height:46px;background:rgba(0,0,0,0.25);margin:0 auto;}
+.balloon-wrong-flash{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(255,0,0,0.25);z-index:200;pointer-events:none;animation:flash 0.4s ease forwards;}
+
+/* ── MAZE ── */
+#screen-maze{background:#1a1a2e;flex-direction:column;padding-top:60px;}
+#maze-word{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--gold),var(--orange));color:white;font-size:26px;font-weight:bold;padding:12px 36px;border-radius:50px;box-shadow:0 6px 22px rgba(255,215,0,0.38);z-index:10;white-space:nowrap;}
+#maze-qnum{position:absolute;top:66px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,0.6);font-size:15px;}
+#maze-canvas{display:block;margin:0 auto;}
+#maze-feedback{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-size:56px;z-index:300;animation:popBig 0.5s ease forwards;display:none;}
+#maze-dpad{position:absolute;bottom:68px;right:12px;display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);gap:4px;z-index:20;}
+.dpad-btn{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);border-radius:10px;font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;transition:background 0.1s;}
+.dpad-btn:active{background:rgba(255,255,255,0.35);}
+.dpad-empty{visibility:hidden;}
+#maze-exit-anim{position:fixed;top:0;left:0;right:0;bottom:0;background:#1a1a2e;z-index:500;display:none;align-items:center;justify-content:center;flex-direction:column;}
+.exit-text{font-family:'Fredoka One',sans-serif;font-size:48px;color:var(--gold);margin-top:18px;animation:floatIn 0.5s ease;}
+
+/* ── CAR ── */
+#screen-car{background:linear-gradient(180deg,#0e1e40 0%,#1a3a6e 35%,#2d5a27 35%,#1a4010 100%);flex-direction:column;padding-top:60px;padding-bottom:12px;overflow:hidden;}
+/* question box at top */
+#car-question-box{flex-shrink:0;background:rgba(0,0,0,0.45);border:2px solid rgba(255,255,255,0.2);border-radius:24px;padding:10px 28px;margin:8px auto 4px;display:flex;align-items:center;gap:12px;}
+#car-question-emoji{font-size:60px;line-height:1;}
+#car-question-label{color:rgba(255,255,255,0.7);font-size:17px;font-family:'Fredoka One',sans-serif;}
+#car-qnum{color:rgba(255,255,255,0.45);font-size:13px;text-align:center;margin-bottom:6px;}
+/* road container + strip */
+#car-road{flex:1;width:100%;position:relative;overflow:hidden;display:flex;justify-content:center;}
+#car-road-strip{position:relative;width:min(340px,90vw);background:#4a4a4a;flex-shrink:0;direction:ltr;}
+.car-lane-line{position:absolute;top:0;bottom:0;width:3px;background:repeating-linear-gradient(180deg,rgba(255,255,255,0.55) 0px,rgba(255,255,255,0.55) 20px,transparent 20px,transparent 44px);}
+/* sign cards — small rectangle at TOP of each lane */
+#car-signs{position:absolute;top:12px;left:0;right:0;display:flex;z-index:20;direction:ltr;}
+.car-sign{
+  flex:1;
+  margin:0 4px;
+  padding:10px 6px;
+  border-radius:10px;
+  background:rgba(15,40,120,0.92);
+  border:2px solid rgba(255,255,255,0.25);
+  font-family:'Fredoka One',sans-serif;
+  font-size:clamp(13px,3.5vw,20px);
+  color:white;
+  text-align:center;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  user-select:none;
+  transition:background 0.15s,border-color 0.15s,transform 0.12s;
+  line-height:1.2;
+  min-height:52px;
+  box-shadow:0 3px 10px rgba(0,0,0,0.4);
+}
+.car-sign.selected{background:rgba(0,70,220,0.88);border-color:var(--gold);box-shadow:0 0 14px rgba(255,215,0,0.5);transform:scale(1.05);}
+.car-sign.correct-flash{background:rgba(68,175,105,0.95);border-color:#fff;animation:signPop 0.4s ease;}
+.car-sign.wrong-shake{background:rgba(200,50,50,0.85);border-color:#fff;animation:signShake 0.35s ease;}
+@keyframes signPop{0%{transform:scale(1);}50%{transform:scale(1.15);}100%{transform:scale(1.05);}}
+@keyframes signShake{0%,100%{transform:translateX(0);}25%{transform:translateX(-7px);}75%{transform:translateX(7px);}}
+/* go button — below road strip, outside */
+#car-go-btn{display:block;margin:8px auto 0;padding:12px 44px;font-size:22px;font-family:'Fredoka One',sans-serif;background:linear-gradient(135deg,var(--teal),var(--green));color:white;border:none;border-radius:50px;cursor:pointer;z-index:25;box-shadow:0 6px 20px rgba(78,205,196,0.4);transition:all 0.15s;white-space:nowrap;flex-shrink:0;}
+#car-go-btn:active{transform:scale(0.97);}
+#car-go-btn:disabled{opacity:0.5;cursor:default;}
+/* car icon inside strip — starts at bottom */
+#car-icon{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-size:48px;line-height:1;z-index:15;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.5));transition:left 0.22s cubic-bezier(0.3,0,0.7,1);}
+/* trees on sides of road */
+.road-tree{position:absolute;font-size:32px;user-select:none;pointer-events:none;z-index:5;}
+/* left/right arrow controls */
+
+/* finish anim */
+#car-finish-anim{position:fixed;top:0;left:0;right:0;bottom:0;background:#1a3a6e;z-index:500;display:none;align-items:center;justify-content:center;flex-direction:column;}
+.finish-text{font-family:'Fredoka One',sans-serif;font-size:48px;color:var(--gold);margin-top:18px;animation:floatIn 0.5s ease;}
+
+/* ── ROUND END ── */
+#screen-roundend{background:radial-gradient(ellipse at center,#0d1b2a,var(--dark));}
+.roundend-card{text-align:center;background:rgba(255,255,255,0.07);border:2px solid rgba(255,255,255,0.15);backdrop-filter:blur(20px);border-radius:40px;padding:44px 52px;max-width:460px;width:92%;animation:floatIn 0.5s ease;overflow-y:auto;max-height:92vh;}
+.roundend-title{font-family:'Fredoka One',sans-serif;font-size:44px;color:var(--gold);margin-bottom:6px;}
+.roundend-score{font-family:'Fredoka One',sans-serif;font-size:68px;background:linear-gradient(135deg,var(--pink),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px;}
+.roundend-sub{color:rgba(255,255,255,0.6);font-size:19px;margin-bottom:28px;}
+#mistake-recap{margin-bottom:24px;text-align:right;}
+.recap-title{color:rgba(255,255,255,0.5);font-size:14px;margin-bottom:10px;text-align:center;}
+.recap-item{display:flex;align-items:center;gap:10px;background:rgba(255,80,80,0.12);border:1px solid rgba(255,80,80,0.2);border-radius:12px;padding:10px 14px;margin-bottom:6px;}
+.recap-emoji{font-size:28px;}
+.recap-info{flex:1;}
+.recap-asked{color:rgba(255,255,255,0.5);font-size:13px;}
+.recap-correct{color:var(--teal);font-size:17px;font-weight:bold;}
+.btn-continue{width:100%;padding:18px;font-size:24px;font-family:'Fredoka One',sans-serif;background:linear-gradient(135deg,var(--teal),var(--green));color:white;border:none;border-radius:18px;cursor:pointer;box-shadow:0 8px 28px rgba(78,205,196,0.35);transition:all 0.2s;margin-bottom:12px;}
+.btn-continue:hover,.btn-continue:active{transform:scale(1.04);}
+.btn-quit{width:100%;padding:13px;font-size:19px;background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.7);border:1px solid rgba(255,255,255,0.2);border-radius:18px;cursor:pointer;transition:all 0.2s;}
+.btn-quit:hover{background:rgba(255,255,255,0.18);}
+
+/* ── MISC ── */
+#confetti{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999;overflow:hidden;}
+.cp{position:absolute;top:-20px;border-radius:3px;}
+#streak-popup{position:fixed;top:68px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--gold),var(--orange));color:white;font-size:21px;font-weight:bold;padding:12px 32px;border-radius:50px;box-shadow:0 8px 28px rgba(255,215,0,0.45);z-index:999;animation:slideDown 0.3s ease;display:none;}
+@keyframes slideDown{from{opacity:0;transform:translateX(-50%) translateY(-20px);}to{opacity:1;transform:translateX(-50%) translateY(0);}}
+#diff-badge{position:fixed;top:68px;right:12px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:10px;padding:5px 12px;color:rgba(255,255,255,0.7);font-size:13px;z-index:99;display:none;}
+#diff-badge.show{display:block;}
+#phase-progress{position:fixed;top:60px;left:0;right:0;height:4px;background:rgba(255,255,255,0.1);z-index:99;display:none;}
+#phase-progress.show{display:block;}
+#phase-progress-bar{height:4px;background:linear-gradient(90deg,var(--teal),var(--gold));transition:width 0.4s ease;width:0%;}
+</style>
+</head>
+<body>
+<div id="stars"></div>
+<div id="confetti"></div>
+<div id="streak-popup"></div>
+<div id="diff-badge"></div>
+<div id="phase-progress"><div id="phase-progress-bar"></div></div>
+
+<div id="hud">
+  <div class="hud-name" id="hud-name"></div>
+  <div class="hud-progress" id="hud-progress"></div>
+  <div class="hud-score" id="hud-score">⭐ 0</div>
+</div>
+
+<div id="tutorial-overlay">
+  <div class="tutorial-box">
+    <div class="tut-icon" id="tut-icon"></div>
+    <div class="tut-title" id="tut-title"></div>
+    <div class="tut-body" id="tut-body"></div>
+    <div class="tut-controls" id="tut-controls"></div>
+    <button class="btn-got-it" id="btn-got-it">הֵבַנְתִּי! ✌️</button>
+  </div>
+</div>
+
+<div id="game">
+  <!-- ENTRY -->
+  <div id="screen-entry" class="screen active">
+    <div class="entry-card">
+      <div style="font-size:72px;margin-bottom:6px;">📚</div>
+      <div class="entry-title">חַלּוּצֵי<br/>הַקְּרִיאָה</div>
+      <div class="entry-sub">מִשְׂחַק קְרִיאָה לְכִיתָּה א׳</div>
+      <input class="entry-input" id="entry-name" placeholder="אֵיךְ קוֹרְאִים לְךָ?" autocomplete="off"/>
+      <button class="btn-start" id="btn-start">בּוֹאוּ נְשַׂחֵק! 🚀</button>
+    </div>
+  </div>
+
+  <!-- INTRO -->
+  <div id="screen-intro" class="screen">
+    <div class="intro-card">
+      <div class="intro-cat-icon" id="intro-icon"></div>
+      <div class="intro-cat-name" id="intro-name"></div>
+      <div class="intro-cat-desc" id="intro-desc"></div>
+      <button class="btn-go" id="btn-go">יַאלָּה! ▶</button>
+    </div>
+  </div>
+
+  <!-- BALLOONS -->
+  <div id="screen-balloons" class="screen">
+    <div id="balloons-qnum"></div>
+    <div id="balloons-area"></div>
+    <div id="balloons-sentence"></div>
+  </div>
+
+  <!-- MAZE -->
+  <div id="screen-maze" class="screen">
+    <div id="maze-qnum"></div>
+    <canvas id="maze-canvas"></canvas>
+    <div id="maze-word"></div>
+    <div id="maze-feedback"></div>
+    <div id="maze-dpad">
+      <div class="dpad-empty"></div>
+      <div class="dpad-btn" id="dp-up">⬆️</div>
+      <div class="dpad-empty"></div>
+      <div class="dpad-btn" id="dp-left">⬅️</div>
+      <div class="dpad-empty"></div>
+      <div class="dpad-btn" id="dp-right">➡️</div>
+      <div class="dpad-empty"></div>
+      <div class="dpad-btn" id="dp-down">⬇️</div>
+      <div class="dpad-empty"></div>
+    </div>
+  </div>
+  <div id="maze-exit-anim">
+    <div style="font-size:110px" id="maze-exit-char">🧒</div>
+    <div class="exit-text">יָצָאתָ מֵהַמָּבוֹךְ! 🎉</div>
+  </div>
+
+  <!-- CAR -->
+  <div id="screen-car" class="screen">
+    <div id="car-question-box">
+      <div id="car-question-emoji"></div>
+      <div id="car-question-label">מַה זֶּה?</div>
+    </div>
+    <div id="car-qnum"></div>
+    <div id="car-road">
+      <div id="car-road-strip">
+        <div class="car-lane-line" style="left:33.3%"></div>
+        <div class="car-lane-line" style="left:66.6%"></div>
+        <div id="car-signs">
+          <div class="car-sign" id="car-sign-0"></div>
+          <div class="car-sign" id="car-sign-1"></div>
+          <div class="car-sign" id="car-sign-2"></div>
+        </div>
+        <div id="car-icon">🚗</div>
+      </div>
+    </div>
+    <button id="car-go-btn">נְסַע! ▶</button>
+  </div>
+  <div id="car-finish-anim">
+    <div style="font-size:110px" id="car-finish-emoji">🚗</div>
+    <div class="finish-text" id="car-finish-text">כָּל הַכָּבוֹד! ✅</div>
+  </div>
+
+  <!-- ROUND END -->
+  <div id="screen-roundend" class="screen">
+    <div class="roundend-card">
+      <div style="font-size:72px;margin-bottom:10px;">🏆</div>
+      <div class="roundend-title" id="re-title"></div>
+      <div class="roundend-score" id="re-score"></div>
+      <div class="roundend-sub" id="re-sub"></div>
+      <div id="mistake-recap"></div>
+      <button class="btn-continue" id="btn-continue">סִבּוּב נוֹסֵף! 🚀</button>
+      <button class="btn-quit" id="btn-quit">סַיֵּם 🏁</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const EASY_SENTENCES = [
+  {s:"יֵשׁ לִי ___",a:"תִּיק",o:["תִּיק","בַּיִת","שֶׁמֶשׁ","יָם","הַר"]},
+  {s:"אֲנִי קוֹרֵא ___",a:"סֵפֶר",o:["סֵפֶר","כִּסֵּא","מִטָּה","דֶּלֶת","כַּדּוּר"]},
+  {s:"הִיא אוֹהֶבֶת ___",a:"עוּגָה",o:["עוּגָה","סֶלַע","עֵץ","כִּסֵּא","קִיר"]},
+  {s:"הוּא אוֹכֵל ___",a:"תַּפּוּחַ",o:["תַּפּוּחַ","סֵפֶר","כַּדּוּר","אֶבֶן","דֶּלֶת"]},
+  {s:"בַּשָּׁמַיִם יֵשׁ ___",a:"עָנָן",o:["עָנָן","כֶּבֶשׂ","לֶחֶם","כִּסֵּא","פָּרָה"]},
+  {s:"בַּלַּיְלָה יֵשׁ ___",a:"יָרֵחַ",o:["יָרֵחַ","שֶׁמֶשׁ","פֶּרַח","עֵץ","כַּדּוּר"]},
+  {s:"בַּיּוֹם יֵשׁ ___",a:"שֶׁמֶשׁ",o:["שֶׁמֶשׁ","יָרֵחַ","כּוֹכָב","גֶּשֶׁם","שֶׁלֶג"]},
+  {s:"אֲנִי יוֹשֵׁב עַל ___",a:"כִּסֵּא",o:["כִּסֵּא","עֵץ","שֶׁמֶשׁ","דָּג","בַּרְוָז"]},
+  {s:"אֲנִי יָשֵׁן עַל ___",a:"מִטָּה",o:["מִטָּה","דֶּלֶת","עֵץ","אֶבֶן","כִּסֵּא"]},
+  {s:"רוֹכְבִים עַל ___",a:"אוֹפַנַּיִם",o:["אוֹפַנַּיִם","דֶּלֶת","מִטָּה","סַפָּה","כִּסֵּא"]},
+  {s:"הַ___ עָף בַּשָּׁמַיִם",a:"מָטוֹס",o:["מָטוֹס","אֳנִיָּה","רַכֶּבֶת","מְכוֹנִית","אוֹטוֹבּוּס"]},
+  {s:"הַ___ שָׁטָה בַּיָּם",a:"אֳנִיָּה",o:["אֳנִיָּה","מָטוֹס","רַכֶּבֶת","מְכוֹנִית","מַסּוֹק"]},
+  {s:"שׁוֹתִים ___",a:"מַיִם",o:["מַיִם","עֵץ","אֶבֶן","חוֹל","שֶׁמֶשׁ"]},
+  {s:"כּוֹתְבִים עִם ___",a:"עִפָּרוֹן",o:["עִפָּרוֹן","דֶּלֶת","כִּסֵּא","מִטָּה","בַּיִת"]},
+  {s:"הַ___ אָדֹם וּמָתוֹק",a:"תַּפּוּחַ",o:["תַּפּוּחַ","לִימוֹן","מְלָפְפוֹן","בָּצָל","חוּמוּס"]},
+  {s:"הַ___ צָהֹב",a:"בַּנָּנָה",o:["בַּנָּנָה","תּוּת","עֲנָבִים","מַנְגּוֹ","אֲבַטִּיחַ"]},
+  {s:"אֲנִי רוֹאֶה ___",a:"בַּרְוָז",o:["בַּרְוָז","אֶבֶן","קִיר","דֶּלֶת","מִטָּה"]},
+  {s:"אֲנִי שׁוֹמֵעַ ___",a:"מוּזִיקָה",o:["מוּזִיקָה","אֶבֶן","דֶּלֶת","עֵץ","בַּיִת"]},
+  {s:"בַּגִּינָּה יֵשׁ ___",a:"פֶּרַח",o:["פֶּרַח","מְכוֹנִית","סֵפֶר","תִּיק","כַּדּוּר"]},
+  {s:"הַ___ קָטָן",a:"עַכְבָּר",o:["עַכְבָּר","צְבִי","אֶפְרוֹחַ","תַּרְנְגוֹל","פָּרָה"]},
+  {s:"אוֹהֵב לִשְׂחֹק בְּ___",a:"כַּדּוּר",o:["כַּדּוּר","סֵפֶר","תִּיק","שָׁעוֹן","מַפְתֵּחַ"]},
+  {s:"בָּא מִן הַ___",a:"גַּן",o:["גַּן","בַּיִת","עִיר","כִּיתָּה","חֶדֶר"]},
+  {s:"לוֹבֵשׁ ___",a:"חוֹלְצָה",o:["חוֹלְצָה","סֵפֶר","כַּדּוּר","עֵץ","אֶבֶן"]},
+  {s:"נוֹעֵל ___",a:"נַעֲלַיִם",o:["נַעֲלַיִם","כּוֹבַע","מְעִיל","כְּפָפוֹת","צַעִיף"]},
+  {s:"שָׂם עַל הָרֹאשׁ ___",a:"כּוֹבַע",o:["כּוֹבַע","נַעֲלַיִם","חוֹלְצָה","מִכְנָסַיִם","גֶּרֶב"]},
+];
+
+const SENTENCES = [
+  // ── EASY ── short sentences, familiar words
+  {s:"הַ___ זוֹרַחַת",a:"שֶׁמֶשׁ",o:["שֶׁמֶשׁ","יָרֵחַ","עָנָן","גֶּשֶׁם"],easy:true},
+  {s:"הַ___ יוֹרֵד מֵהַשָּׁמַיִם",a:"גֶּשֶׁם",o:["גֶּשֶׁם","שֶׁמֶשׁ","קֶשֶׁת","רוּחַ"],easy:true},
+  {s:"אֲנִי יָשֵׁן עַל ___",a:"מִטָּה",o:["מִטָּה","דֶּלֶת","עֵץ","אֶבֶן"],easy:true},
+  {s:"אֲנִי יוֹשֵׁב עַל ___",a:"כִּסֵּא",o:["כִּסֵּא","עֵץ","שֶׁמֶשׁ","אֶבֶן"],easy:true},
+  {s:"אֲנִי קוֹרֵא ___",a:"סֵפֶר",o:["סֵפֶר","תִּיק","שָׁעוֹן","כִּסֵּא"],easy:true},
+  {s:"אֲנִי כּוֹתֵב עִם ___",a:"עִפָּרוֹן",o:["עִפָּרוֹן","סֵפֶר","מַפְתֵּחַ","תִּיק"],easy:true},
+  {s:"הַ___ שָׁר בַּבֹּקֶר",a:"בַּרְוָז",o:["בַּרְוָז","דָּג","כֶּבֶשׂ","פָּרָה"],easy:true},
+  {s:"אֲנִי אוֹכֵל ___",a:"לֶחֶם",o:["לֶחֶם","עוּגָה","גְּלִידָה","עֵץ"],easy:true},
+  {s:"הַ___ צָהֹב",a:"שֶׁמֶשׁ",o:["שֶׁמֶשׁ","יָרֵחַ","כּוֹכָב","עָנָן"],easy:true},
+  {s:"הַ___ לָבָן",a:"שֶׁלֶג",o:["שֶׁלֶג","גֶּשֶׁם","קֶשֶׁת","שֶׁמֶשׁ"],easy:true},
+  {s:"אֲנִי גָּר בְּ___",a:"בַּיִת",o:["בַּיִת","מְכוֹנִית","עֵץ","יָם"],easy:true},
+  {s:"פּוֹתְחִים אֶת הַ___",a:"דֶּלֶת",o:["דֶּלֶת","חַלּוֹן","קִיר","תִּקְרָה"],easy:true},
+  {s:"בַּחֹרֶף קַר יֵשׁ ___",a:"שֶׁלֶג",o:["שֶׁלֶג","גֶּשֶׁם","שֶׁמֶשׁ","קֶשֶׁת"],easy:true},
+  {s:"הַ___ קָטָן וְקוֹפֵץ",a:"צְבִי",o:["צְבִי","תַּרְנְגוֹל","פָּרָה","אֶפְרוֹחַ"],easy:true},
+  {s:"אֲנִי שׁוֹתֶה ___",a:"מַיִם",o:["מַיִם","חוֹל","עֵץ","אֲבָנִים"],easy:true},
+  {s:"הַ___ עָף בַּשָּׁמַיִם",a:"מָטוֹס",o:["מָטוֹס","רַכֶּבֶת","מְכוֹנִית","אֳנִיָּה"],easy:true},
+  {s:"אֲנִי רוֹכֵב עַל ___",a:"אוֹפַנַּיִם",o:["אוֹפַנַּיִם","מְכוֹנִית","רַכֶּבֶת","מָטוֹס"],easy:true},
+  {s:"הַ___ מֵאִיר",a:"מְנוֹרָה",o:["מְנוֹרָה","דֶּלֶת","כִּסֵּא","אָרוֹן"],easy:true},
+  {s:"הַ___ יָרֹק",a:"עֵץ",o:["עֵץ","שֶׁמֶשׁ","יָם","שֶׁלֶג"],easy:true},
+  {s:"הַ___ כָּחֹל",a:"יָם",o:["יָם","שֶׁלֶג","חוֹל","עֵץ"],easy:true},
+  {s:"הַ___ אָדֹם",a:"תַּפּוּחַ",o:["תַּפּוּחַ","לִימוֹן","בַּנָּנָה","תַּפּוּז"],easy:true},
+  {s:"הַ___ צָהֹב וּמְעֻקָּל",a:"בַּנָּנָה",o:["בַּנָּנָה","תַּפּוּחַ","תַּפּוּז","תּוּת"],easy:true},
+  {s:"הַ___ נוֹתֶנֶת חָלָב",a:"פָּרָה",o:["פָּרָה","דָּג","כֶּבֶשׂ","בַּרְוָז"],easy:true},
+  {s:"בַּלַּיְלָה רוֹאִים אֶת הַ___",a:"יָרֵחַ",o:["יָרֵחַ","שֶׁמֶשׁ","קֶשֶׁת","גֶּשֶׁם","הַר"]},
+  {s:"אַחֲרֵי הַגֶּשֶׁם יֵשׁ ___ בַּשָּׁמַיִם",a:"קֶשֶׁת",o:["קֶשֶׁת","שֶׁלֶג","בָּרָק","עָנָן","יָם"]},
+  {s:"בַּחֹרֶף יוֹרֵד ___ לָבָן",a:"שֶׁלֶג",o:["שֶׁלֶג","גֶּשֶׁם","קֶשֶׁת","בָּרָק","עָנָן"]},
+  {s:"בַּשָּׁמַיִם יֵשׁ הַרְבֵּה ___",a:"כּוֹכָבִים",o:["כּוֹכָבִים","עֵצִים","דָּגִים","פְּרָחִים","כִּסְּאוֹת"]},
+  {s:"הָ___ מַסְתִּיר אֶת הַשֶּׁמֶשׁ",a:"עָנָן",o:["עָנָן","הַר","בַּיִת","עֵץ","אֶבֶן"]},
+  {s:"הַ___ מֵבִיא גֶּשֶׁם",a:"עָנָן",o:["עָנָן","רוּחַ","שֶׁלֶג","קֶשֶׁת","כּוֹכָב"]},
+  {s:"בַּסְּתָו נוֹשְׁבֶת ___",a:"רוּחַ",o:["רוּחַ","שֶׁמֶשׁ","קֶשֶׁת","עָנָן","שֶׁלֶג"]},
+  {s:"מִן הֶ___ יוֹרֵד נַחַל",a:"הָרִים",o:["הָרִים","שָׁמַיִם","בַּיִת","עֵץ","יָם"]},
+  {s:"הַ___ הוּא מַיִם גְּדוֹלִים",a:"יָם",o:["יָם","בְּרֵכָה","נַחַל","שֶׁלֶג","עָנָן"]},
+  {s:"בַּמִּדְבָּר יֵשׁ הַרְבֵּה ___",a:"חוֹל",o:["חוֹל","שֶׁלֶג","עֵצִים","פְּרָחִים","מַיִם"]},
+  {s:"בַּ___ גָּדְלִים עֵצִים רַבִּים",a:"יַעַר",o:["יַעַר","מִדְבָּר","יָם","עִיר","שָׂדֶה"]},
+  {s:"הַ___ מֵאִיר בַּלַּיְלָה",a:"יָרֵחַ",o:["יָרֵחַ","שֶׁמֶשׁ","כּוֹכָב","עָנָן","בָּרָק"]},
+  {s:"בַּסְּתָו נוֹפְלִים ___ מֵהָעֵץ",a:"עֲלֵי עֵץ",o:["עֲלֵי עֵץ","פְּרָחִים","פֵּירוֹת","עֲנָנִים","כּוֹכָבִים"]},
+  // בית
+  {s:"נִכְנָסִים לַבַּיִת דֶּרֶךְ הַ___",a:"דֶּלֶת",o:["דֶּלֶת","חַלּוֹן","מַדְרֵגוֹת","מִטְבָּח","בַּיִת"]},
+  {s:"מַסְתַּכְּלִים לַחוּץ דֶּרֶךְ הַ___",a:"חַלּוֹן",o:["חַלּוֹן","דֶּלֶת","קִיר","תִּקְרָה","רִצְפָּה"]},
+  {s:"מִתְקַלְּחִים בְּ___",a:"אַמְבַּטְיָה",o:["אַמְבַּטְיָה","מִטְבָּח","חָצֵר","מִגְדָּל","גִּינָּה"]},
+  {s:"מְבַשְּׁלִים אֹכֶל בְּ___",a:"מִטְבָּח",o:["מִטְבָּח","חֶדֶר שֵׁינָה","חֶדֶר אוֹכֵל","אַמְבַּטְיָה","מַרְפֵּסֶת"]},
+  {s:"בַּ___ יֵשׁ עֵשֶׂב יָרֹק",a:"חָצֵר",o:["חָצֵר","מִטְבָּח","חֶדֶר","אַמְבַּטְיָה","גַּג"]},
+  {s:"עוֹלִים לַגַּג דֶּרֶךְ הַ___",a:"מַדְרֵגוֹת",o:["מַדְרֵגוֹת","דֶּלֶת","חַלּוֹן","מַרְפֵּסֶת","קִיר"]},
+  {s:"עַל הַ___ עוֹמְדִים תְּמוּנוֹת",a:"קִיר",o:["קִיר","רִצְפָּה","תִּקְרָה","דֶּלֶת","חַלּוֹן"]},
+  {s:"הַ___ שֶׁלָּנוּ גְּדוֹלָה וְחַמָּה",a:"שְׁכוּנָה",o:["שְׁכוּנָה","עִיר","כְּפָר","מִדְבָּר","יַעַר"]},
+  // רהיטים
+  {s:"יְשֵׁנִים עַל ___",a:"מִטָּה",o:["מִטָּה","דֶּלֶת","עֵץ","אֶבֶן","כִּסֵּא"]},
+  {s:"יוֹשְׁבִים עַל ___",a:"כִּסֵּא",o:["כִּסֵּא","דֶּלֶת","קִיר","אָרוֹן","עֵץ"]},
+  {s:"הַ___ מְאִיר אֶת הַחֶדֶר",a:"מְנוֹרָה",o:["מְנוֹרָה","שֶׁמֶשׁ","יָרֵחַ","נֵר","אָרוֹן"]},
+  {s:"מַסְתַּכְּלִים בַּ___ וְרוֹאִים אֶת עַצְמֵנוּ",a:"מַרְאָה",o:["מַרְאָה","חַלּוֹן","תְּמוּנָה","מְנוֹרָה","דֶּלֶת"]},
+  {s:"מְאַחְסְנִים בְּגָדִים בָּ___",a:"אָרוֹן",o:["אָרוֹן","דֶּלֶת","מִטָּה","כִּסֵּא","סַפָּה"]},
+  {s:"מְדַלִּיקִים ___ כְּשֶׁחָשׁוּךְ",a:"נֵר",o:["נֵר","מִטָּה","כִּסֵּא","דֶּלֶת","אָרוֹן"]},
+  {s:"יוֹשְׁבִים בְּנוֹחַ עַל הַ___",a:"סַפָּה",o:["סַפָּה","כִּסֵּא","מִטָּה","דֶּלֶת","אָרוֹן"]},
+  {s:"שָׂמִים סְפָרִים עַל הַ___",a:"מַדָּף",o:["מַדָּף","מִטָּה","דֶּלֶת","כִּסֵּא","רִצְפָּה"]},
+  // כלים
+  {s:"כּוֹתְבִים עִם ___",a:"עִפָּרוֹן",o:["עִפָּרוֹן","מַפְתֵּחַ","שָׁעוֹן","תִּיק","סֵפֶר"]},
+  {s:"קוֹרְאִים בְּ___",a:"סֵפֶר",o:["סֵפֶר","שָׁעוֹן","תִּיק","עִפָּרוֹן","מַצְלֵמָה"]},
+  {s:"כְּשֶׁיּוֹרֵד גֶּשֶׁם פּוֹתְחִים ___",a:"מַטְרִיָּה",o:["מַטְרִיָּה","סֵפֶר","תִּיק","שָׁעוֹן","מַפְתֵּחַ"]},
+  {s:"פּוֹתְחִים אֶת הַדֶּלֶת עִם ___",a:"מַפְתֵּחַ",o:["מַפְתֵּחַ","עִפָּרוֹן","שָׁעוֹן","מַטְרִיָּה","תִּיק"]},
+  {s:"מְצַלְּמִים עִם ___",a:"מַצְלֵמָה",o:["מַצְלֵמָה","עִפָּרוֹן","שָׁעוֹן","תִּיק","מַפְתֵּחַ"]},
+  {s:"מַכְנִיסִים סְפָרִים לְ___",a:"תִּיק",o:["תִּיק","מַצְלֵמָה","שָׁעוֹן","מַפְתֵּחַ","עִפָּרוֹן"]},
+  {s:"מַבִּיטִים בַּ___ לָדַעַת מָה הַשָּׁעָה",a:"שָׁעוֹן",o:["שָׁעוֹן","מַצְלֵמָה","תִּיק","מַפְתֵּחַ","סֵפֶר"]},
+  {s:"גּוֹזְרִים נְיָר עִם ___",a:"מִסְפָּרַיִם",o:["מִסְפָּרַיִם","עִפָּרוֹן","מַפְתֵּחַ","שָׁעוֹן","תִּיק"]},
+  {s:"מוֹחְקִים עִם ___",a:"מַחַק",o:["מַחַק","עִפָּרוֹן","סֵפֶר","מִסְפָּרַיִם","תִּיק"]},
+  {s:"שׁוֹטְפִים יָדַיִם בְּ___",a:"מַיִם",o:["מַיִם","חָלָב","מִיץ","שֶׁמֶן","סִירוּפ"]},
+  {s:"אוֹכְלִים מִתּוֹךְ ___",a:"צַלַּחַת",o:["צַלַּחַת","כּוֹס","סִיר","מַחֲבַת","קְעָרָה"]},
+  {s:"שׁוֹתִים מִ___",a:"כּוֹס",o:["כּוֹס","צַלַּחַת","סִיר","מַחֲבַת","מַזְלֵג"]},
+  {s:"אוֹכְלִים מְרַק עִם ___",a:"כַּף",o:["כַּף","מַזְלֵג","סַכִּין","מַחַק","עִפָּרוֹן"]},
+  // תחבורה
+  {s:"הַ___ עוֹלֶה לַשָּׁמַיִם",a:"מָטוֹס",o:["מָטוֹס","אֳנִיָּה","רַכֶּבֶת","מְכוֹנִית","אוֹטוֹבּוּס"]},
+  {s:"הַ___ נוֹסַעַת עַל פַּסִּים",a:"רַכֶּבֶת",o:["רַכֶּבֶת","מְכוֹנִית","אוֹטוֹבּוּס","מָטוֹס","אֳנִיָּה"]},
+  {s:"הַ___ שָׁטָה בַּיָּם",a:"אֳנִיָּה",o:["אֳנִיָּה","מְכוֹנִית","רַכֶּבֶת","מָטוֹס","מַסּוֹק"]},
+  {s:"רוֹכְבִים עַל ___",a:"אוֹפַנַּיִם",o:["אוֹפַנַּיִם","מְכוֹנִית","סַפָּה","כִּסֵּא","מִטָּה"]},
+  {s:"הַ___ מֵבִיא חַקְלָאִים לַשָּׂדֶה",a:"טְרַקְטוֹר",o:["טְרַקְטוֹר","מְכוֹנִית","אוֹטוֹבּוּס","רַכֶּבֶת","אֳנִיָּה"]},
+  {s:"הַ___ עָף בְּלִי כְּנָפַיִם",a:"מַסּוֹק",o:["מַסּוֹק","מָטוֹס","אֳנִיָּה","רַכֶּבֶת","טְרַקְטוֹר"]},
+  {s:"יַלְדֵי הַשְּׁכוּנָה נוֹסְעִים בָּ___",a:"אוֹטוֹבּוּס",o:["אוֹטוֹבּוּס","מָטוֹס","רַכֶּבֶת","מְכוֹנִית","מַסּוֹק"]},
+  {s:"הַ___ מוֹבִיל סְחוֹרוֹת כְּבֵדוֹת",a:"מִשְׂאִית",o:["מִשְׂאִית","מְכוֹנִית","אוֹטוֹבּוּס","טְרַקְטוֹר","רַכֶּבֶת"]},
+  {s:"אַבָּא נוֹסֵעַ בַּ___ לָעֲבוֹדָה",a:"מְכוֹנִית",o:["מְכוֹנִית","אוֹטוֹבּוּס","רַכֶּבֶת","אֳנִיָּה","מָטוֹס"]},
+  // צמחיה
+  {s:"בַּגִּינָּה גָּדֵל ___",a:"פֶּרַח",o:["פֶּרַח","דֶּלֶת","מְכוֹנִית","עִפָּרוֹן","קִיר"]},
+  {s:"בַּיַּעַר גָּדְלִים הַרְבֵּה ___",a:"עֵצִים",o:["עֵצִים","כּוֹכָבִים","מְכוֹנִיּוֹת","בָּתִּים","כִּסְּאוֹת"]},
+  {s:"הַ___ גְּדֵלָה בַּמִּדְבָּר",a:"צַבָּר",o:["צַבָּר","פֶּרַח","עֵץ","עֶלֶה","פְּטְרִיָּה"]},
+  {s:"בַּסְּתָו הֶעָלִים ___ מֵהָעֵץ",a:"נוֹפְלִים",o:["נוֹפְלִים","פּוֹרְחִים","נִמְחָקִים","עוֹלִים","גָּדֵלִים"]},
+  {s:"בַּיַּעַר יֵשׁ ___ קְטַנּוֹת",a:"פְּטְרִיּוֹת",o:["פְּטְרִיּוֹת","עֵצִים","פְּרָחִים","עֲנָנִים","כּוֹכָבִים"]},
+  {s:"בַּגֶּפֶן יֵשׁ אֶשְׁכּוֹלוֹת שֶׁל ___",a:"עֲנָבִים",o:["עֲנָבִים","תְּאֵנִים","שָׁקֵד","רִמּוֹן","אֶתְרוֹג"]},
+  {s:"הָ___ הוּא פְּרִי אָדֹם וּמָתוֹק",a:"תּוּת",o:["תּוּת","לִימוֹן","שָׁקֵד","תַּפּוּחַ","אֲגַס"]},
+  {s:"הָ___ צָהֹב וְחָמוּץ",a:"לִימוֹן",o:["לִימוֹן","תּוּת","עֲנָבִים","רִמּוֹן","תַּמָּר"]},
+  {s:"עַץ הַ___ נוֹתֵן צֵל קָרִיר",a:"דֶּקֶל",o:["דֶּקֶל","אֹרֶן","עֵץ תַּפּוּחַ","גֶּפֶן","סָבָא"]},
+  // משחקים
+  {s:"מְשַׂחֲקִים כַּדּוּרְסַל עִם ___",a:"כַּדּוּר סַל",o:["כַּדּוּר סַל","חֶבֶל","קְלָפִים","בֻּבָּה","חֲלִיל"]},
+  {s:"קוֹפְצִים עַל ___",a:"נַדְנֵדָה",o:["נַדְנֵדָה","מִטָּה","כִּסֵּא","סַפָּה","שָׁטִיחַ"]},
+  {s:"מְשַׂחֲקִים בְּ___ בֶּחָצֵר",a:"חֶבֶל",o:["חֶבֶל","עִפָּרוֹן","מָטוֹס","מְנוֹרָה","אָרוֹן"]},
+  {s:"מַחְלִיקִים בְּ___",a:"מַגְלֵשָׁה",o:["מַגְלֵשָׁה","מִטָּה","כִּסֵּא","שָׁטִיחַ","מַדְרֵגוֹת"]},
+  {s:"מְשַׂחֲקִים בְּ___ וּמְנַחֲשִׁים מִלִּים",a:"קְלָפִים",o:["קְלָפִים","כַּדּוּר","בֻּבָּה","תּוֹף","פַּאזֵל"]},
+  {s:"מַרְכִּיבִים ___ מֵחֲלָקִים רַבִּים",a:"פַּאזֵל",o:["פַּאזֵל","קְלָפִים","בֻּבָּה","כַּדּוּר","תּוֹף"]},
+  {s:"מְשַׂחֲקִים בְּ___ עַל הָרִצְפָּה",a:"גּוּלוֹת",o:["גּוּלוֹת","קְלָפִים","פַּאזֵל","בֻּבָּה","חֲלִיל"]},
+  {s:"מְנַגְּנִים עַל הַ___",a:"תּוֹף",o:["תּוֹף","קְלָפִים","פַּאזֵל","נַדְנֵדָה","חֶבֶל"]},
+  {s:"מְנַגְּנִים בַּ___",a:"חֲלִיל",o:["חֲלִיל","כַּדּוּר","בֻּבָּה","גּוּלוֹת","מַחְבֵּט"]},
+  {s:"מִתְנַפְּחִים ___ בְּיוֹם הֻלֶּדֶת",a:"בַּלּוֹנִים",o:["בַּלּוֹנִים","כַּדּוּרִים","אֲבָנִים","עֵצִים","פְּרָחִים"]},
+  {s:"מְשַׂחֲקִים כַּדּוּר טֶנִיס עִם ___",a:"מַחְבֵּט",o:["מַחְבֵּט","כַּדּוּר","חֶבֶל","נֶט","תִּיק"]},
+  // בעלי חיים
+  {s:"הַ___ נוֹתֶנֶת חָלָב",a:"פָּרָה",o:["פָּרָה","תַּרְנְגוֹל","אֶפְרוֹחַ","צְבִי","כֶּבֶשׂ"]},
+  {s:"הַ___ מֵטִיל בֵּיצִים",a:"תַּרְנְגוֹל",o:["תַּרְנְגוֹל","פָּרָה","כֶּבֶשׂ","דָּג","בַּרְוָז"]},
+  {s:"הַ___ קוֹפֵץ גָּבוֹהַּ",a:"צְבִי",o:["צְבִי","צָב","דָּג","תַּרְנְגוֹל","כֶּבֶשׂ"]},
+  {s:"הַ___ שָׁר בַּבֹּקֶר",a:"בַּרְוָז",o:["בַּרְוָז","כֶּבֶשׂ","אֶפְרוֹחַ","פָּרָה","דָּג"]},
+  {s:"הַ___ שָׁט בַּיָּם",a:"דָּג",o:["דָּג","תַּרְנְגוֹל","צְבִי","פָּרָה","כֶּבֶשׂ"]},
+  {s:"הַ___ קוֹרֵא קוּ-קוּ-רִיקוּ",a:"תַּרְנְגוֹל",o:["תַּרְנְגוֹל","כֶּבֶשׂ","פָּרָה","בַּרְוָז","אֶפְרוֹחַ"]},
+  {s:"הַ___ שָׁר בַּבֹּקֶר",a:"תַּרְנְגוֹל",o:["תַּרְנְגוֹל","פָּרָה","דָּג","כֶּבֶשׂ"],easy:true},
+  {s:"הַ___ לָבָן וְרַךְ",a:"כֶּבֶשׂ",o:["כֶּבֶשׂ","דָּג","תַּרְנְגוֹל","פָּרָה"],easy:true},
+  {s:"הַ___ שָׁטָה בַּמַּיִם",a:"בַּרְוָז",o:["בַּרְוָז","צְבִי","אֶפְרוֹחַ","כֶּבֶשׂ"],easy:true},
+  {s:"הַ___ קָטָן וְצָהֹב",a:"אֶפְרוֹחַ",o:["אֶפְרוֹחַ","בַּרְוָז","כֶּבֶשׂ","פָּרָה"],easy:true},
+  {s:"הַ___ רָץ מַהֵר בַּיַּעַר",a:"צְבִי",o:["צְבִי","פָּרָה","דָּג","כֶּבֶשׂ"],easy:true},
+  {s:"הַ___ נוֹתֵן חָלָב",a:"פָּרָה",o:["פָּרָה","דָּג","בַּרְוָז","אֶפְרוֹחַ"]},
+  {s:"הַ___ שָׂח בַּנָּהָר",a:"בַּרְוָז",o:["בַּרְוָז","צְבִי","כֶּבֶשׂ","תַּרְנְגוֹל","פָּרָה"]},
+  {s:"הַ___ קוֹרֵא קוּ-קוּ-רִיקוּ",a:"תַּרְנְגוֹל",o:["תַּרְנְגוֹל","בַּרְוָז","אֶפְרוֹחַ","כֶּבֶשׂ","פָּרָה"]},
+  {s:"הַ___ יוֹצֵא מֵהַבֵּיצָה",a:"אֶפְרוֹחַ",o:["אֶפְרוֹחַ","בַּרְוָז","דָּג","כֶּבֶשׂ","פָּרָה"]},
+  {s:"הַ___ גָּר בַּיַּעַר וְיֵשׁ לוֹ קַרְנַיִם",a:"צְבִי",o:["צְבִי","פָּרָה","בַּרְוָז","כֶּבֶשׂ","דָּג"]},
+  // אוכל
+  {s:"אוֹכְלִים לֶחֶם עִם ___",a:"חֶמְאָה",o:["חֶמְאָה","מַלַּח","מֶלֶךְ","שֶׁמֶן","סַבּוֹן"]},
+  {s:"שׁוֹתִים בַּבֹּקֶר ___",a:"חָלָב",o:["חָלָב","מַיִם","מֵי גֶּשֶׁם","שֶׁמֶן","חוֹמֶץ"]},
+  {s:"בְּשַׁבָּת אוֹכְלִים ___",a:"חַלָּה",o:["חַלָּה","לֶחֶם","כִּיכָּר","עוּגָה","בִּיסְקְוִיט"]},
+  {s:"מָתוֹק כְּמוֹ ___",a:"דְּבַשׁ",o:["דְּבַשׁ","מֶלַח","חוֹמֶץ","פִּלְפֵּל","בָּצָל"]},
+  {s:"הַ___ הוּא פְּרִי כָּתֹם",a:"תַּפּוּז",o:["תַּפּוּז","תַּפּוּחַ","אֲגַס","לִימוֹן","מַנְגּוֹ"]},
+  {s:"הַ___ הוּא פְּרִי אָדֹם",a:"תַּפּוּחַ",o:["תַּפּוּחַ","תַּפּוּז","לִימוֹן","אֲנָנָס","בַּנָּנָה"]},
+  {s:"הַ___ צָהֹב וּמְעֻקָּל",a:"בַּנָּנָה",o:["בַּנָּנָה","תַּפּוּחַ","תַּפּוּז","עֲנָבִים","תּוּת"]},
+  {s:"חוֹתְכִים ___ לְסָלָט",a:"מְלָפְפוֹן",o:["מְלָפְפוֹן","תַּפּוּחַ","בַּנָּנָה","תּוּת","אֲבַטִּיחַ"]},
+  {s:"הַ___ אָדֹם וְגָדוֹל בַּקַּיִץ",a:"אֲבַטִּיחַ",o:["אֲבַטִּיחַ","אֱגוֹז","שָׁקֵד","תַּמָּר","רִמּוֹן"]},
+  {s:"בַּחֲנֻכָּה מְטַגְּנִים ___",a:"סֻפְגָּנִיּוֹת",o:["סֻפְגָּנִיּוֹת","עוּגוֹת","בִּיסְקְוִיט","פִּיתוֹת","חַלּוֹת"]},
+  // ביגוד
+  {s:"בַּחֹרֶף לוֹבְשִׁים ___",a:"מְעִיל",o:["מְעִיל","חוֹלְצָה","מִכְנָסַיִם","נַעֲלַיִם","כּוֹבַע"]},
+  {s:"בַּקַּיִץ לוֹבְשִׁים ___",a:"חוֹלְצָה",o:["חוֹלְצָה","מְעִיל","כְּפָפוֹת","צַעִיף","מִכְנָסַיִם"]},
+  {s:"שָׂמִים ___ עַל הָרֹאשׁ",a:"כּוֹבַע",o:["כּוֹבַע","חוֹלְצָה","נַעֲלַיִם","מְעִיל","כְּפָפוֹת"]},
+  {s:"נוֹעֲלִים ___ בַּרֶגֶל",a:"נַעֲלַיִם",o:["נַעֲלַיִם","כּוֹבַע","כְּפָפוֹת","מְעִיל","חוֹלְצָה"]},
+  {s:"בַּגֶּשֶׁם לוֹבְשִׁים ___",a:"מְעִיל גֶּשֶׁם",o:["מְעִיל גֶּשֶׁם","מְעִיל","חוֹלְצָה","כְּפָפוֹת","כּוֹבַע"]},
+  // בית ספר
+  {s:"בְּבֵית הַסֵּפֶר לוֹמְדִים ___",a:"קְרִיאָה",o:["קְרִיאָה","בִּישׁוּל","שְׂחִיָּה","נְהִיגָה","צַיִד"]},
+  {s:"הַמּוֹרָה כּוֹתֶבֶת עַל הַ___",a:"לוּחַ",o:["לוּחַ","קִיר","רִצְפָּה","תִּקְרָה","דֶּלֶת"]},
+  {s:"בְּהַפְסָקָה אוֹכְלִים בְּ___",a:"חֲצַר הַבֵּית סֵפֶר",o:["חֲצַר הַבֵּית סֵפֶר","כִּיתָּה","סְפָרִיָּה","מִסְדְּרוֹן","חֶדֶר שֵׁינָה"]},
+  {s:"בִּסְפָרִיָּה מְחַפְּשִׂים ___",a:"סְפָרִים",o:["סְפָרִים","צַעֲצוּעִים","אֹכֶל","מְכוֹנִיּוֹת","בְּגָדִים"]},
+  // ים וחוף
+  {s:"בַּיָּם שׂוֹחִים עִם ___",a:"בְּגַד יָם",o:["בְּגַד יָם","מְעִיל","נַעֲלַיִם","כּוֹבַע","מִכְנָסַיִם"]},
+  {s:"בַּחוֹף בּוֹנִים ___",a:"טִירַת חוֹל",o:["טִירַת חוֹל","בַּיִת","מִגְדָּל","גֶּשֶׁר","כְּבִישׁ"]},
+  {s:"בַּיָּם יֵשׁ הַרְבֵּה ___",a:"גַּלִּים",o:["גַּלִּים","עֵצִים","כּוֹכָבִים","עֲנָנִים","פְּרָחִים"]},
+  {s:"מֵהַיָּם מְקַבְּלִים ___",a:"דָּגִים",o:["דָּגִים","פֵּירוֹת","יְרָקוֹת","בֵּיצִים","חָלָב"]},
+  // חגים
+  {s:"בְּרֹאשׁ הַשָּׁנָה מְטַבְּלִים תַּפּוּחַ בְּ___",a:"דְּבַשׁ",o:["דְּבַשׁ","מֶלַח","חוֹמֶץ","שֶׁמֶן","מַיִם"]},
+  {s:"בַּחֲנֻכָּה מַדְלִיקִים ___",a:"חֲנֻכִּיָּה",o:["חֲנֻכִּיָּה","מְנוֹרָה","נֵר","פָּנָס","אֵשׁ"]},
+  {s:"בְּפוּרִים לוֹבְשִׁים ___",a:"תַּחְפֹּשֶׂת",o:["תַּחְפֹּשֶׂת","מְעִיל","כּוֹבַע","נַעֲלַיִם","חוֹלְצָה"]},
+  {s:"בְּפֶסַח אוֹכְלִים ___",a:"מַצָּה",o:["מַצָּה","לֶחֶם","חַלָּה","עוּגָה","בִּיסְקְוִיט"]},
+  {s:"בְּשַׁבָּת מַדְלִיקִים ___",a:"נֵרוֹת שַׁבָּת",o:["נֵרוֹת שַׁבָּת","חֲנֻכִּיָּה","אֵשׁ","פָּנָס","מְנוֹרָה"]},
+  // גוף
+  {s:"רוֹאִים עִם ___",a:"עֵינַיִם",o:["עֵינַיִם","אָזְנַיִם","אַף","פֶּה","יָדַיִם"]},
+  {s:"שׁוֹמְעִים עִם ___",a:"אָזְנַיִם",o:["אָזְנַיִם","עֵינַיִם","אַף","פֶּה","רֶגֶל"]},
+  {s:"מְרִיחִים עִם ___",a:"אַף",o:["אַף","עֵינַיִם","אָזְנַיִם","פֶּה","יָדַיִם"]},
+  {s:"אוֹכְלִים וְשָׁרִים עִם הַ___",a:"פֶּה",o:["פֶּה","אַף","עֵינַיִם","אָזְנַיִם","רֶגֶל"]},
+  {s:"כּוֹתְבִים עִם הַ___",a:"יָד",o:["יָד","רֶגֶל","רֹאשׁ","אַף","עֵינַיִם"]},
+  {s:"הוֹלְכִים עַל ___",a:"רַגְלַיִם",o:["רַגְלַיִם","יָדַיִם","כְּנָפַיִם","גַּלְגַּלִּים","סַנְפִּירִים"]},
+  // עולם
+  {s:"בְּיִשְׂרָאֵל מְדַבְּרִים ___",a:"עִבְרִית",o:["עִבְרִית","עֲרָבִית","אַנְגְּלִית","צָרְפָתִית","רוּסִית"]},
+  {s:"בִּירוּשָׁלַיִם יֵשׁ ___",a:"כֹּתֶל",o:["כֹּתֶל","פִּירָמִידָה","מִגְדָּל","גֶּשֶׁר","נָהָר"]},
+  // מספרים/צבעים
+  {s:"הָעֵשֶׂב הוּא ___",a:"יָרֹק",o:["יָרֹק","אָדֹם","כָּחֹל","צָהֹב","לָבָן"]},
+  {s:"הַשָּׁמַיִם הֵם ___",a:"כְּחֻלִּים",o:["כְּחֻלִּים","יְרֻקִּים","אֲדֻמִּים","שְׁחוֹרִים","לְבָנִים"]},
+  {s:"הַשֶּׁלֶג הוּא ___",a:"לָבָן",o:["לָבָן","צָהֹב","כָּחֹל","אָדֹם","יָרֹק"]},
+  {s:"הַשֶּׁמֶשׁ הִיא ___",a:"צְהֻבָּה",o:["צְהֻבָּה","כְּחֻלָּה","יְרֻקָּה","אֲדֻמָּה","שְׁחֹרָה"]},
+  {s:"הַלַּיְלָה הוּא ___",a:"שָׁחֹר",o:["שָׁחֹר","לָבָן","כָּחֹל","יָרֹק","אָדֹם"]},
+  // מקצועות
+  {s:"הָ___ מְרַפֵּא חוֹלִים",a:"רוֹפֵא",o:["רוֹפֵא","מוֹרֶה","טַבָּח","שׁוֹטֵר","כַּבַּאי"]},
+  {s:"הַ___ מְלַמֵּד בְּבֵית הַסֵּפֶר",a:"מוֹרֶה",o:["מוֹרֶה","רוֹפֵא","טַבָּח","שׁוֹטֵר","כַּבַּאי"]},
+  {s:"הַ___ מְכַבֶּה אֵשׁ",a:"כַּבַּאי",o:["כַּבַּאי","שׁוֹטֵר","רוֹפֵא","מוֹרֶה","טַבָּח"]},
+  {s:"הַ___ שׁוֹמֵר עַל הַסֵּדֶר",a:"שׁוֹטֵר",o:["שׁוֹטֵר","כַּבַּאי","רוֹפֵא","טַבָּח","מוֹרֶה"]},
+  {s:"הַ___ מְבַשֵּׁל בְּמִסְעָדָה",a:"טַבָּח",o:["טַבָּח","רוֹפֵא","מוֹרֶה","שׁוֹטֵר","כַּבַּאי"]},
+  // טבע נוסף
+  {s:"הַ___ מֵבִיא מַיִם לַשָּׂדֶה",a:"נַחַל",o:["נַחַל","עָנָן","שֶׁלֶג","הַר","מִדְבָּר"]},
+  {s:"בַּ___ יֵשׁ חוֹל וְחוֹם",a:"מִדְבָּר",o:["מִדְבָּר","יַעַר","יָם","נָהָר","שָׂדֶה"]},
+  {s:"בַּ___ גָּדֵל חִיטָּה",a:"שָׂדֶה",o:["שָׂדֶה","יַעַר","מִדְבָּר","יָם","נַחַל"]},
+  // שמות פעולה
+  // זמן
+  {s:"בַּ___ זוֹרַחַת הַשֶּׁמֶשׁ",a:"בֹּקֶר",o:["בֹּקֶר","עֶרֶב","לַיְלָה","צָהֳרַיִם","לֵילִי"]},
+  {s:"בַּ___ שׁוֹקַעַת הַשֶּׁמֶשׁ",a:"עֶרֶב",o:["עֶרֶב","בֹּקֶר","לַיְלָה","צָהֳרַיִם","חֲצוֹת"]},
+  {s:"בַּ___ מַבְהִיקִים כּוֹכָבִים",a:"לַיְלָה",o:["לַיְלָה","בֹּקֶר","עֶרֶב","צָהֳרַיִם","בֵּין הַשְּׁמָשׁוֹת"]},
+  {s:"בַּ___ הַשֶּׁמֶשׁ בַּמֶּרְכָּז",a:"צָהֳרַיִם",o:["צָהֳרַיִם","בֹּקֶר","עֶרֶב","לַיְלָה","שְׁקִיעָה"]},
+  // ייחודי
+  {s:"מְסַדְּרִים אֶת הַחֶדֶר בְּ___",a:"נִקָּיוֹן",o:["נִקָּיוֹן","מַשְׂחָק","שֵׁינָה","אֲכִילָה","כְּתִיבָה"]},
+  {s:"מְחַכִּים לַ___ שֶׁיִּירָד",a:"גֶּשֶׁם",o:["גֶּשֶׁם","שֶׁמֶשׁ","קֶשֶׁת","שֶׁלֶג","רוּחַ"]},
+  {s:"בַּ___ מְשַׂחֲקִים וְצוֹחֲקִים",a:"גַּן שַׁעֲשׁוּעִים",o:["גַּן שַׁעֲשׁוּעִים","מִטְבָּח","חֶדֶר שֵׁינָה","בֵּית חוֹלִים","סְפָרִיָּה"]},
+  // עוד בית ספר
+  {s:"מִתְפַּלְּלִים בְּ___",a:"בֵּית כְּנֶסֶת",o:["בֵּית כְּנֶסֶת","בֵּית חוֹלִים","בֵּית סֵפֶר","סְפָרִיָּה","בַּיִת"]},
+  {s:"קוֹנִים אֹכֶל בַּ___",a:"סוּפֶּרְמַרְקֶט",o:["סוּפֶּרְמַרְקֶט","בֵּית סֵפֶר","בֵּית חוֹלִים","מוּזֵיאוֹן","בֵּית כְּנֶסֶת"]},
+  {s:"רוֹאִים חַיּוֹת בְּ___",a:"גַּן חַיּוֹת",o:["גַּן חַיּוֹת","פַּרְק","חוֹף יָם","מִדְבָּר","יַעַר"]},
+  {s:"מְשַׂחֲקִים בַּ___ עִם חֲבֵרִים",a:"פַּרְק",o:["פַּרְק","בֵּית חוֹלִים","סוּפֶּרְמַרְקֶט","מוּזֵיאוֹן","בֵּית כְּנֶסֶת"]},
+  // תכונות
+  {s:"הַ___ עָף מִפֶּרַח לְפֶרַח",a:"בַּרְוָז",o:["בַּרְוָז","תַּרְנְגוֹל","צְבִי","אֶפְרוֹחַ","דָּג"]},
+  {s:"הַ___ נוֹתֶנֶת דְּבַשׁ",a:"אֶפְרוֹחַ",o:["אֶפְרוֹחַ","כֶּבֶשׂ","פָּרָה","זְבוּב","יַתּוּשׁ"]},
+  // חושים
+  {s:"הַ___ הַזֶּה רַךְ לְמַגַּע",a:"כָּרִית",o:["כָּרִית","אֶבֶן","עֵץ","זְכוּכִית","מַתֶּכֶת"]},
+  {s:"הַ___ הַזֶּה קָשֶׁה לְמַגַּע",a:"סֶלַע",o:["סֶלַע","כָּרִית","שְׁמִיכָה","חוֹל","מַיִם"]},
+  {s:"הַ___ חַמָּה בַּקַּיִץ",a:"שֶׁמֶשׁ",o:["שֶׁמֶשׁ","גֶּשֶׁם","שֶׁלֶג","עָנָן","קֶשֶׁת"]},
+  // ערים
+  {s:"עִיר הַבִּירָה שֶׁל יִשְׂרָאֵל הִיא ___",a:"יְרוּשָׁלַיִם",o:["יְרוּשָׁלַיִם","תֵּל אָבִיב","חֵיפָה","בְּאֵר שֶׁבַע","אֵילַת"]},
+  {s:"הָעִיר הַגְּדוֹלָה לְיַד הַיָּם הִיא ___",a:"תֵּל אָבִיב",o:["תֵּל אָבִיב","יְרוּשָׁלַיִם","חֵיפָה","נְתַנְיָה","אַשְׁדּוֹד"]},
+  // פעולות יומיומיות
+  {s:"בַּבֹּקֶר מְצַחְצְחִים ___",a:"שִׁינַּיִם",o:["שִׁינַּיִם","נַעֲלַיִם","כּוֹבַע","שֵׂיעָר","יָדַיִם"]},
+  {s:"לִפְנֵי הַשֵּׁינָה קוֹרְאִים ___",a:"סֵפֶר",o:["סֵפֶר","עִתּוֹן","תַּפְרִיט","מַפָּה","שֶׁלֶט"]},
+  {s:"בַּבֹּקֶר שׁוֹתִים ___",a:"מִיץ תַּפּוּזִים",o:["מִיץ תַּפּוּזִים","חָלָב","מַיִם","קָפֶה","תֵּה"]},
+  {s:"אַחֲרֵי הַגֶּשֶׁם מִתְיַבְּשִׁים עִם ___",a:"מַגֶּבֶת",o:["מַגֶּבֶת","כְּפָפוֹת","מְעִיל","צַעִיף","חוֹלְצָה"]},
+  // שאלות נוספות לסיום
+  {s:"לַיֶּלֶד יֵשׁ ___ חֲבֵרִים בַּכִּיתָּה",a:"הַרְבֵּה",o:["הַרְבֵּה","מְעַט","אֶחָד","אֶפֶס","שֵׁשׁ"]},
+  {s:"בַּחֲנוּת קוֹנִים בְּ___",a:"כֶּסֶף",o:["כֶּסֶף","אֶבֶן","חוֹל","עֵץ","בַּרְזֶל"]},
+  {s:"בְּסוֹף הַשָּׁבוּעַ יֵשׁ ___",a:"שַׁבָּת",o:["שַׁבָּת","שֵׁנִי","שְׁלִישִׁי","עֲבוֹדָה","בֵּית סֵפֶר"]},
+  {s:"הַ___ אוֹהֵב אֲנָנוֹת",a:"תֻּכִּי",o:["תֻּכִּי","צְבִי","בַּרְוָז","פָּרָה","דָּג"]},
+  {s:"שָׂרִים ___",a:"שִׁיר",o:["שִׁיר","סֵפֶר","שָׁעוֹן","תִּיק","עִפָּרוֹן"]},
+  {s:"רוֹקְדִים בְּ___",a:"מְסִיבָּה",o:["מְסִיבָּה","בֵּית חוֹלִים","בֵּית סֵפֶר","סְפָרִיָּה","שׁוּק"]},
+  {s:"מְבַקְּרִים חוֹלֶה בְּ___",a:"בֵּית חוֹלִים",o:["בֵּית חוֹלִים","גַּן שַׁעֲשׁוּעִים","שׁוּק","פַּרְק","בֵּית כְּנֶסֶת"]},
+  {s:"הַ___ רַךְ וְנוֹחַ לִישֹׁן עָלָיו",a:"כָּרִית",o:["כָּרִית","סֶלַע","עֵץ","בַּרְזֶל","קֶרַח"]},
+  {s:"בַּקַּיִץ שׁוֹחִים בַּ___",a:"בְּרֵכָה",o:["בְּרֵכָה","שֶׁלֶג","אֵשׁ","חוֹל","עֵץ"]},
+];
+
+const ALL_WORDS = [
+  // בית
+  {word:"בַּיִת",emoji:"🏠",cat:"בית",dist:["🚂","🌊","🎈","🚗"]},
+  {word:"דֶּלֶת",emoji:"🚪",cat:"בית",dist:["⏰","🌻","🏀","🐄"]},
+  {word:"חַלּוֹן",emoji:"🪟",cat:"בית",dist:["🎒","🚗","🌙","🌸"]},
+  {word:"אַמְבַּטְיָה",emoji:"🛁",cat:"בית",dist:["✈️","🌳","🎲","🐟"]},
+  {word:"חָצֵר",emoji:"🏡",cat:"בית",dist:["🍓","🌙","🚌","🎸"]},
+  {word:"מִטְבָּח",emoji:"🍲",cat:"בית",dist:["🚲","❄️","🪆","🐑"]},
+  {word:"מַדְרֵגוֹת",emoji:"🪜",cat:"בית",dist:["🌵","🛋️","🌙","🐬"]},
+  {word:"גַּג",emoji:"🏚️",cat:"בית",dist:["🚗","🎒","🍓","🌊"]},
+  // רהיטים
+  {word:"כִּסֵּא",emoji:"🪑",cat:"רהיטים",dist:["🌋","📱","🎾","🐄"]},
+  {word:"מִטָּה",emoji:"🛏️",cat:"רהיטים",dist:["🚌","🍄","🪀","🦆"]},
+  {word:"סַפָּה",emoji:"🛋️",cat:"רהיטים",dist:["🌸","🪢","🌊","🐟"]},
+  {word:"מְנוֹרָה",emoji:"💡",cat:"רהיטים",dist:["🎒","🚜","🧩","🐯"]},
+  {word:"מַרְאָה",emoji:"🪞",cat:"רהיטים",dist:["🌊","🍳","🎠","🦅"]},
+  {word:"אָרוֹן",emoji:"🗄️",cat:"רהיטים",dist:["☀️","🚁","🔵","🐺"]},
+  {word:"נֵר",emoji:"🕯️",cat:"רהיטים",dist:["🚗","🌴","⭕","🦌"]},
+  // צמחיה
+  {word:"עֵץ",emoji:"🌳",cat:"צמחיה",dist:["🚕","🧹","🎈","🐓"]},
+  {word:"צַבָּר",emoji:"🌵",cat:"צמחיה",dist:["🚂","🪑","🏀","🐟"]},
+  {word:"פֶּרַח",emoji:"🌸",cat:"צמחיה",dist:["🚗","⏰","🎲","🐬"]},
+  {word:"עֶלֶה",emoji:"🍂",cat:"צמחיה",dist:["🚁","🛁","🎾","🐑"]},
+  {word:"פְּטְרִיָּה",emoji:"🍄",cat:"צמחיה",dist:["🚗","🪟","🪢","🐥"]},
+  {word:"אֶשְׁכּוֹל",emoji:"🍇",cat:"צמחיה",dist:["🏠","⛰️","🪆","🐄"]},
+  {word:"תּוּת",emoji:"🍓",cat:"צמחיה",dist:["🚜","💡","🃏","🐑"]},
+  {word:"תַּפּוּחַ",emoji:"🍎",cat:"צמחיה",dist:["🚂","🌙","🎲","🐯"]},
+  {word:"בַּנָּנָה",emoji:"🍌",cat:"צמחיה",dist:["🚗","🛁","⛰️","🦅"]},
+  {word:"לִימוֹן",emoji:"🍋",cat:"צמחיה",dist:["🚌","🌸","🎾","🐺"]},
+  {word:"אֲבַטִּיחַ",emoji:"🍉",cat:"צמחיה",dist:["🪑","💡","🃏","🦆"]},
+  {word:"תַּפּוּז",emoji:"🍊",cat:"צמחיה",dist:["🚜","🌙","🪀","🦆"]},
+  // נוף
+  {word:"שֶׁמֶשׁ",emoji:"☀️",cat:"נוף",dist:["🚪","🛋️","🎠","🐟"]},
+  {word:"יָרֵחַ",emoji:"🌙",cat:"נוף",dist:["🚲","🍽️","⭕","🐟"]},
+  {word:"כּוֹכָב",emoji:"⭐",cat:"נוף",dist:["🌸","🚛","🥁","🐬"]},
+  {word:"עָנָן",emoji:"☁️",cat:"נוף",dist:["🪑","🍓","🪈","🐟"]},
+  {word:"גֶּשֶׁם",emoji:"🌧️",cat:"נוף",dist:["🛏️","🌲","🔵","🦌"]},
+  {word:"שֶׁלֶג",emoji:"❄️",cat:"נוף",dist:["🍄","🚕","🎾","🐓"]},
+  {word:"קֶשֶׁת",emoji:"🌈",cat:"נוף",dist:["🔨","🗄️","🪀","🐯"]},
+  {word:"בָּרָק",emoji:"⚡",cat:"נוף",dist:["🌴","🛋️","🧩","🦅"]},
+  {word:"הַר",emoji:"⛰️",cat:"נוף",dist:["📱","🍂","🎈","🐺"]},
+  {word:"יָם",emoji:"🌊",cat:"נוף",dist:["🏡","🌵","🃏","🐥"]},
+  {word:"מִדְבָּר",emoji:"🏜️",cat:"נוף",dist:["🧹","🕯️","🥁","🐄"]},
+  {word:"יַעַר",emoji:"🌲",cat:"נוף",dist:["🚗","🎒","🌙","🐟"]},
+  // כלים
+  {word:"כַּדּוּר",emoji:"⚽",cat:"כלים",dist:["🌙","🚪","🍇","🐑"]},
+  {word:"עִפָּרוֹן",emoji:"✏️",cat:"כלים",dist:["🌬️","🏠","🎠","🐬"]},
+  {word:"סֵפֶר",emoji:"📖",cat:"כלים",dist:["🌊","🕯️","🪨","🐄"]},
+  {word:"תִּיק",emoji:"🎒",cat:"כלים",dist:["🌵","🛏️","🌹","🐑"]},
+  {word:"מַצְלֵמָה",emoji:"📷",cat:"כלים",dist:["⛰️","🌸","🎲","🦆"]},
+  {word:"שָׁעוֹן",emoji:"⏰",cat:"כלים",dist:["🌲","🚢","🏀","🐯"]},
+  {word:"מַטְרִיָּה",emoji:"☂️",cat:"כלים",dist:["🍳","🌴","🪢","🦅"]},
+  {word:"מַפְתֵּחַ",emoji:"🔑",cat:"כלים",dist:["🍇","🌙","🪀","🐺"]},
+  {word:"מִסְפָּרַיִם",emoji:"✂️",cat:"כלים",dist:["❄️","🌳","🧩","🐟"]},
+  {word:"מַחַק",emoji:"🖊️",cat:"כלים",dist:["🚗","🌸","🎈","🦆"]},
+  // תחבורה
+  {word:"מְכוֹנִית",emoji:"🚗",cat:"תחבורה",dist:["🌻","🪞","🎈","🦌"]},
+  {word:"אוֹטוֹבּוּס",emoji:"🚌",cat:"תחבורה",dist:["🍓","💡","🎾","🐟"]},
+  {word:"רַכֶּבֶת",emoji:"🚂",cat:"תחבורה",dist:["🌈","🛁","🥁","🐬"]},
+  {word:"מָטוֹס",emoji:"✈️",cat:"תחבורה",dist:["🪑","🍂","🔵","🐟"]},
+  {word:"אֳנִיָּה",emoji:"🚢",cat:"תחבורה",dist:["🌵","🍄","⭕","🐓"]},
+  {word:"אוֹפַנַּיִם",emoji:"🚲",cat:"תחבורה",dist:["🕯️","⭐","🪆","🐥"]},
+  {word:"מַסּוֹק",emoji:"🚁",cat:"תחבורה",dist:["🌧️","🪢","❄️","🐄"]},
+  {word:"טְרַקְטוֹר",emoji:"🚜",cat:"תחבורה",dist:["❄️","🌸","🃏","🐯"]},
+  {word:"מִשְׂאִית",emoji:"🚛",cat:"תחבורה",dist:["☁️","🎲","🥄","🦅"]},
+  {word:"אוֹפַנּוֹעַ",emoji:"🏍️",cat:"תחבורה",dist:["🌲","🚪","💡","🐺"]},
+  // משחקים
+  {word:"כַּדּוּר סַל",emoji:"🏀",cat:"משחקים",dist:["🌙","🚪","🌿","🐄"]},
+  {word:"יוֹיוֹ",emoji:"🪀",cat:"משחקים",dist:["✈️","🌳","🕯️","🐑"]},
+  {word:"חֶבֶל",emoji:"🪢",cat:"משחקים",dist:["🌊","🗄️","⭐","🐟"]},
+  {word:"פַּאזֵל",emoji:"🧩",cat:"משחקים",dist:["🚗","☁️","🍓","🐬"]},
+  {word:"קוּבִּיָּה",emoji:"🎲",cat:"משחקים",dist:["🌵","🛁","🌙","🐑"]},
+  {word:"בַּלּוֹן",emoji:"🎈",cat:"משחקים",dist:["🌙","🚜","🌊","🦆"]},
+  {word:"בֻּבָּה",emoji:"🪆",cat:"משחקים",dist:["🏠","⏰","🍂","🐟"]},
+  {word:"כַּדּוּר טֶנִיס",emoji:"🎾",cat:"משחקים",dist:["🛋️","🌋","🌳","🦌"]},
+  {word:"גּוּלוֹת",emoji:"🔵",cat:"משחקים",dist:["🌹","🚂","☁️","🐯"]},
+  {word:"מַגְלֵשָׁה",emoji:"🛝",cat:"משחקים",dist:["🌊","✏️","🌻","🦅"]},
+  {word:"קְלָפִים",emoji:"🃏",cat:"משחקים",dist:["🚁","🍳","🌴","🐺"]},
+  {word:"חִישׁוּק",emoji:"⭕",cat:"משחקים",dist:["🚗","🌙","🌲","🐓"]},
+  {word:"תּוֹף",emoji:"🥁",cat:"משחקים",dist:["🌵","🛁","⛰️","🦆"]},
+  {word:"חֲלִיל",emoji:"🪈",cat:"משחקים",dist:["🏠","⏰","🚜","🐥"]},
+  {word:"נַדְנֵדָה",emoji:"🎠",cat:"משחקים",dist:["⚡","🗄️","🌸","🐟"]},
+  {word:"כַּדּוּרֶגֶל",emoji:"⚽",cat:"משחקים",dist:["🌙","🚪","🌹","🐬"]},
+  // בעלי חיים  {word:"פָּרָה",emoji:"🐄",cat:"חיות",dist:["✈️","🌵","🛋️","🪢"]},  {word:"דָּג",emoji:"🐟",cat:"חיות",dist:["🌸","🚗","⏰","🎒"]},  {word:"כֶּבֶשׂ",emoji:"🐑",cat:"חיות",dist:["🌧️","🏠","🎠","🎒"]},
+  {word:"תַּרְנְגוֹל",emoji:"🐓",cat:"חיות",dist:["🚂","🌊","⭕","🗄️"]},
+  {word:"בַּרְוָז",emoji:"🦆",cat:"חיות",dist:["🚗","🌙","🎈","💡"]},
+  {word:"צְבִי",emoji:"🦌",cat:"חיות",dist:["✈️","🌵","🛋️","🪢"]},
+  {word:"אֶפְרוֹחַ",emoji:"🐥",cat:"חיות",dist:["🚜","🌊","⭐","🎾"]},
+  // אוכל
+  {word:"לֶחֶם",emoji:"🍞",cat:"אוכל",dist:["🚗","🌸","🎲","🌙"]},
+  {word:"עוּגָה",emoji:"🎂",cat:"אוכל",dist:["✈️","🌳","🛋️","⏰"]},
+  {word:"גְּלִידָה",emoji:"🍦",cat:"אוכל",dist:["🚂","🌵","💡","🎈"]},
+  {word:"פִּיצָּה",emoji:"🍕",cat:"אוכל",dist:["🌊","🌙","🪀","🎒"]},
+  {word:"שׁוֹקוֹלָד",emoji:"🍫",cat:"אוכל",dist:["⛰️","🛁","🌸","✈️"]},
+  {word:"סֻכָּרִיָּה",emoji:"🍬",cat:"אוכל",dist:["🚜","🌻","🎾","🌲"]},
+  {word:"בֵּיצָה",emoji:"🥚",cat:"אוכל",dist:["🌧️","🚗","⭕","🕯️"]},
+  {word:"גָּבִינָה",emoji:"🧀",cat:"אוכל",dist:["🌸","💡","🚌","🎠"]},
+  {word:"מָרָק",emoji:"🥣",cat:"אוכל",dist:["🏠","🌵","⏰","🧩"]},
+  {word:"תִּירָס",emoji:"🌽",cat:"אוכל",dist:["🚁","🌊","🎈","🪀"]},
+];
+
+
+const CAT_NAMES_ALL = [...new Set(ALL_WORDS.map(w=>w.cat))];
+const CAT_META = {
+  "בית":    {icon:"🏠",color:"#FF8C00"},
+  "רהיטים": {icon:"🛋️",color:"#2E8B57"},
+  "צמחיה":  {icon:"🌳",color:"#228B22"},
+  "נוף":    {icon:"🌈",color:"#1E90FF"},
+  "כלים":   {icon:"🎒",color:"#CD853F"},
+  "תחבורה": {icon:"🚗",color:"#7B68EE"},
+  "משחקים": {icon:"⚽",color:"#E65100"},
+  "חיות":   {icon:"🐾",color:"#8B4513"},
+  "אוכל":   {icon:"🍎",color:"#DC143C"},
+};
+
+// ── DIFFICULTY ──
+function getDifficulty(){
+  const c=G.roundStats.correct, t=G.roundStats.total;
+  if(t<5)return 1;
+  const p=c/t;
+  if(p>0.85)return 3;
+  if(p>0.6) return 2;
+  return 1;
+}
+
+// ── UTILS ──
+function shuffle(arr){return [...arr].sort(()=>Math.random()-0.5);}
+function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+function pick(arr){return arr[rand(0,arr.length-1)];}
+
+function playSound(type){
+  try{
+    const ctx=new(window.AudioContext||window.webkitAudioContext)();
+    const now=ctx.currentTime;
+    if(type==="correct"){
+      [523,659,784,1047].forEach((f,i)=>{
+        const o=ctx.createOscillator(),g=ctx.createGain();
+        o.connect(g);g.connect(ctx.destination);
+        o.frequency.value=f;o.type="sine";
+        g.gain.setValueAtTime(0.22,now+i*0.1);
+        g.gain.exponentialRampToValueAtTime(0.001,now+i*0.1+0.28);
+        o.start(now+i*0.1);o.stop(now+i*0.1+0.28);
+      });
+    }else if(type==="wrong"){
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.connect(g);g.connect(ctx.destination);
+      o.frequency.value=200;o.type="sawtooth";
+      g.gain.setValueAtTime(0.18,now);g.gain.exponentialRampToValueAtTime(0.001,now+0.4);
+      o.start(now);o.stop(now+0.4);
+    }
+  }catch(e){}
+}
+
+function spawnConfetti(){
+  const c=document.getElementById("confetti");c.innerHTML="";
+  const cols=["#FF6B9D","#4ECDC4","#FFD700","#A8E6CF","#FF8E53","#B4A7D6"];
+  for(let i=0;i<60;i++){
+    const d=document.createElement("div");d.className="cp";
+    const sz=6+Math.random()*10;
+    d.style.cssText=`left:${Math.random()*100}%;width:${sz}px;height:${sz}px;border-radius:${Math.random()>0.5?"50%":"3px"};background:${cols[i%6]};animation:fall ${1.2+Math.random()*1.5}s ease-in ${Math.random()*0.5}s forwards;`;
+    c.appendChild(d);
+  }
+  const s=document.getElementById("fall-style")||document.createElement("style");
+  s.id="fall-style";s.textContent="@keyframes fall{to{transform:translateY(110vh) rotate(720deg);}}";
+  document.head.appendChild(s);
+  setTimeout(()=>c.innerHTML="",2600);
+}
+
+function showStreak(n){
+  const p=document.getElementById("streak-popup");
+  p.innerHTML=`🔥 ${n} בְּשׁוּרָה! +50 בּוֹנוּס!`;
+  p.style.display="block";
+  setTimeout(()=>p.style.display="none",1800);
+}
+function updateDiffBadge(){
+  const d=getDifficulty(),b=document.getElementById("diff-badge");
+  b.textContent=["","קַל 🌟","בֵּינוֹנִי ⚡","קָשֶׁה 🔥"][d];
+  b.className="show";
+}
+function updatePhaseProgress(){
+  document.getElementById("phase-progress-bar").style.width=((G.qIndex/5)*100)+"%";
+  document.getElementById("phase-progress").className="show";
+}
+
+// ── STATE ──
+let G={name:"",score:0,round:0,streak:0,phase:0,qIndex:0,questions:[],currentCat:"",
+  mistakes:[],roundStats:{correct:0,total:0},seenSentences:new Set()};
+
+// ── SCREENS ──
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById("screen-"+id).classList.add("active");
+}
+
+// Stars
+(function(){
+  const s=document.getElementById("stars");
+  for(let i=0;i<80;i++){
+    const d=document.createElement("div");d.className="star";
+    const sz=1+Math.random()*3;
+    d.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${sz}px;height:${sz}px;--d:${1.5+Math.random()*3}s;animation-delay:${Math.random()*3}s;`;
+    s.appendChild(d);
+  }
+})();
+
+document.getElementById("btn-start").addEventListener("click",startGame);
+document.getElementById("entry-name").addEventListener("keydown",e=>{if(e.key==="Enter")startGame();});
+
+function startGame(){
+  const n=document.getElementById("entry-name").value.trim();
+  if(!n)return;
+  G.name=n;G.score=0;G.round=0;G.streak=0;
+  G.roundStats={correct:0,total:0};G.seenSentences=new Set();
+  document.getElementById("hud-name").textContent="שָׁלוֹם, "+n+" 👋";
+  document.getElementById("hud").classList.add("visible");
+  updateHUD();startNewRound();
+}
+function startNewRound(){G.round++;G.phase=0;G.qIndex=0;G.mistakes=[];startPhase();}
+
+// סדר: 0=מבוך, 1=מכוניות, 2=בלונים
+function startPhase(){
+  G.currentCat=pick(CAT_NAMES_ALL);G.qIndex=0;
+  const meta=CAT_META[G.currentCat]||{icon:"📚"};
+  const phaseNames=["מָבוֹךְ 🌀","מְכוֹנִיּוֹת 🚗","בַּלּוֹנִים 🎈"];
+  const phaseDescs=[
+    "הוֹבֵל אֶת הַדְּמוּת לַתְּמוּנָה שֶׁמַּתְאִימָה",
+    "בְּחַר נָתִיב וּלְחַץ נְסַע",
+    "קְרָא אֶת הַמִּשְׁפָּט וּלְחַץ עַל הַבַּלּוֹן הַנָּכוֹן",
+  ];
+  document.getElementById("intro-icon").textContent=meta.icon;
+  document.getElementById("intro-name").textContent=phaseNames[G.phase]+" — "+G.currentCat;
+  document.getElementById("intro-desc").textContent=phaseDescs[G.phase];
+  updateHUD();updateDiffBadge();showScreen("intro");
+}
+
+document.getElementById("btn-go").addEventListener("click",()=>{
+  showTutorial(G.phase,()=>{
+    if(G.phase===0)startMaze();
+    else if(G.phase===1)startCar();
+    else startBalloons();
+  });
+});
+
+// TUTORIAL — סדר: 0=מבוך, 1=מכוניות, 2=בלונים
+const TUTORIALS=[
+  {icon:"🌀",title:"מָבוֹךְ",body:"הוֹבֵל אֶת 🧒 לַתְּמוּנָה שֶׁמַּתְאִימָה לַמִּלָּה!",controls:["⬅️ ➡️ ⬆️ ⬇️ לְהִתְנַיֵּעַ","אוֹ כְּפָתוֹרִים בְּמָסָּךְ"]},
+  {icon:"🚗",title:"מְכוֹנִיּוֹת",body:"בְּחַר נָתִיב עִם הַמִּלָּה הַנְּכוֹנָה לָאֶמוֹג׳י, אַחַר לְחַץ נְסַע!",controls:["⬅️ ➡️ לְהַחְלִיף נָתִיב","▶ נְסַע לְאַשֵּׁר"]},
+  {icon:"🎈",title:"בַּלּוֹנִים",body:"קְרָא אֶת הַמִּשְׁפָּט וּלְחַץ עַל הַבַּלּוֹן עִם הַמִּלָּה הַחֲסֵרָה!",controls:["לְחַץ עַל הַבַּלּוֹן הַנָּכוֹן 🎈"]},
+];
+let tutCallback=null;
+function showTutorial(phase,cb){
+  if(G.round>2){cb();return;}
+  tutCallback=cb;
+  const t=TUTORIALS[phase];
+  document.getElementById("tut-icon").textContent=t.icon;
+  document.getElementById("tut-title").textContent=t.title;
+  document.getElementById("tut-body").textContent=t.body;
+  const cDiv=document.getElementById("tut-controls");cDiv.innerHTML="";
+  t.controls.forEach(c=>{const d=document.createElement("div");d.className="tut-key";d.textContent=c;cDiv.appendChild(d);});
+  document.getElementById("tutorial-overlay").classList.add("show");
+}
+document.getElementById("btn-got-it").addEventListener("click",()=>{
+  document.getElementById("tutorial-overlay").classList.remove("show");
+  if(tutCallback){tutCallback();tutCallback=null;}
+});
+
+function updateHUD(){
+  document.getElementById("hud-score").textContent="⭐ "+G.score;
+  const prog=document.getElementById("hud-progress");prog.innerHTML="";
+  for(let i=0;i<3;i++){const d=document.createElement("div");d.className="hud-dot"+(i<G.phase?" done":i===G.phase?" active":"");prog.appendChild(d);}
+}
+
+function buildQuestionsForPhase(type){
+  const diff=getDifficulty();
+  const numOpts=diff===1?3:diff===2?4:5;
+  const catWords=ALL_WORDS.filter(w=>w.cat===G.currentCat);
+  const pool=shuffle(catWords);
+  const picked=pool.slice(0,Math.min(5,pool.length));
+  let extra=shuffle(ALL_WORDS.filter(w=>w.cat!==G.currentCat));
+  while(picked.length<5)picked.push(extra.shift());
+
+  if(type==="sentence"){
+    // רמה קלה → משפטים פשוטים וקצרים
+    const sentPool=diff===1?EASY_SENTENCES:SENTENCES;
+    let pool2=shuffle(sentPool.filter(sq=>!G.seenSentences.has(sq.s)));
+    if(pool2.length<5)pool2=shuffle(sentPool);
+    const chosen=pool2.slice(0,5);
+    chosen.forEach(sq=>G.seenSentences.add(sq.s));
+    return chosen.map(sq=>{
+      let opts=[...sq.o];
+      if(!opts.includes(sq.a))opts.unshift(sq.a);
+      const allW=ALL_WORDS.map(w=>w.word);
+      while(opts.length<numOpts){const w=pick(allW);if(!opts.includes(w))opts.push(w);}
+      opts=opts.slice(0,numOpts);
+      if(!opts.includes(sq.a))opts[rand(0,numOpts-1)]=sq.a;
+      return {type:"sentence",sentence:sq.s,answer:sq.a,options:shuffle(opts),
+        answerEmoji:ALL_WORDS.find(w=>w.word===sq.a)?.emoji||"📌"};
+    });
+  }
+  if(type==="word2img"){
+    return picked.map(w=>{
+      let opts=shuffle([w.emoji,...w.dist]).slice(0,numOpts);
+      if(!opts.includes(w.emoji))opts[0]=w.emoji;
+      return {type:"word2img",word:w.word,answer:w.emoji,options:shuffle(opts),cat:w.cat};
+    });
+  }
+  if(type==="img2word"){
+    return picked.map(w=>{
+      const others=shuffle(ALL_WORDS.filter(x=>x.word!==w.word)).slice(0,numOpts-1).map(x=>x.word);
+      return {type:"img2word",emoji:w.emoji,answer:w.word,options:shuffle([w.word,...others]),cat:w.cat,answerEmoji:w.emoji};
+    });
+  }
+}
+
+function recordAnswer(correct,questionData){
+  G.roundStats.total++;
+  if(correct)G.roundStats.correct++;
+  else G.mistakes.push({emoji:questionData.emoji||questionData.answerEmoji||"📌",word:questionData.answer,phase:G.phase});
+}
+
+// ══════════════════════════════════════════════
+//  BALLOONS
+// ══════════════════════════════════════════════
+let balloonTimers=[];
+function startBalloons(){
+  G.questions=buildQuestionsForPhase("sentence");G.qIndex=0;
+  showScreen("balloons");updatePhaseProgress();showBalloonQuestion();
+}
+function clearBalloonTimers(){balloonTimers.forEach(t=>clearTimeout(t));balloonTimers=[];}
+
+function showBalloonQuestion(){
+  clearBalloonTimers();
+  const q=G.questions[G.qIndex];
+  const area=document.getElementById("balloons-area");
+  area.innerHTML="";
+  document.getElementById("balloons-qnum").textContent="שְׁאֵלָה "+(G.qIndex+1)+" מִתּוֹךְ 5";
+  document.getElementById("balloons-sentence").textContent=q.sentence.replace("___","______");
+  updatePhaseProgress();
+
+  const diff=getDifficulty();
+  // גבוה = איטי יותר
+  const speedBase=diff===1?18:diff===2?13:9;
+  const colors=["#FF6B9D","#4ECDC4","#FFD700","#FF8E53","#A78BFA","#44AF69"];
+  const opts=shuffle([...q.options]);
+  const count=opts.length;
+  const xPositions=shuffle(Array.from({length:count},(_,i)=>8+i*(82/count)));
+
+  opts.forEach((opt,i)=>{
+    const wrap=document.createElement("div");wrap.className="balloon-wrap";
+    const speed=speedBase+Math.random()*5;
+    const delay=-Math.random()*speed;
+    wrap.style.cssText=`left:${xPositions[i]}%;--speed:${speed}s;--delay:${delay}s;`;
+    const body=document.createElement("div");body.className="balloon-body";
+    body.style.background=colors[i%colors.length];body.textContent=opt;
+    const str=document.createElement("div");str.className="balloon-string";
+    wrap.appendChild(body);wrap.appendChild(str);
+    const handler=()=>handleBalloonClick(opt,q,wrap);
+    wrap.addEventListener("click",handler);
+    wrap.addEventListener("touchend",e=>{e.preventDefault();handler();},{passive:false});
+    area.appendChild(wrap);
+  });
+}
+
+function handleBalloonClick(opt,q,wrap){
+  if(wrap.dataset.clicked)return;
+  if(opt===q.answer){
+    wrap.dataset.clicked="1";
+    playSound("correct");spawnConfetti();
+    G.score+=100;G.streak++;
+    if(G.streak>=3)showStreak(G.streak);
+    recordAnswer(true,q);updateHUD();
+    wrap.style.animation="none";
+    wrap.querySelector(".balloon-body").style.transform="scale(2)";
+    wrap.querySelector(".balloon-body").style.opacity="0";
+    setTimeout(()=>{G.qIndex++;if(G.qIndex>=5)endPhase0();else showBalloonQuestion();},600);
+  }else{
+    playSound("wrong");G.streak=0;
+    recordAnswer(false,q);
+    // flash red — balloon stays, child can keep trying
+    const flash=document.createElement("div");
+    flash.className="balloon-wrong-flash";
+    document.body.appendChild(flash);
+    // shake balloon
+    wrap.querySelector(".balloon-body").style.animation="shake 0.3s ease";
+    setTimeout(()=>{
+      flash.remove();
+      if(wrap.querySelector(".balloon-body"))wrap.querySelector(".balloon-body").style.animation="";
+    },400);
+  }
+}
+
+function endPhase0(){
+  clearBalloonTimers();
+  const area=document.getElementById("balloons-area");
+  const sent=document.getElementById("balloons-sentence");
+  sent.style.transition="opacity 0.4s";sent.style.opacity="0";
+  area.innerHTML="";
+  const cols=["#FF6B9D","#4ECDC4","#FFD700","#FF8E53","#A78BFA","#4ECDC4","#FF6B9D","#FFD700"];
+  const emojis=["⭐","🌟","✨","🎉","🎊","💫","🏆","🌈"];
+  for(let i=0;i<8;i++){
+    const wrap=document.createElement("div");wrap.className="balloon-wrap";
+    wrap.style.cssText=`left:${5+i*12}%;--speed:2.5s;--delay:-${Math.random()*0.8}s;`;
+    const body=document.createElement("div");body.className="balloon-body";
+    body.style.background=cols[i];body.style.fontSize="26px";body.textContent=emojis[i];
+    const str=document.createElement("div");str.className="balloon-string";
+    wrap.appendChild(body);wrap.appendChild(str);area.appendChild(wrap);
+  }
+  const vtext=document.createElement("div");
+  vtext.style.cssText=`position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Fredoka One',sans-serif;font-size:46px;color:#333;text-align:center;animation:popBig 0.5s ease;text-shadow:0 4px 12px rgba(0,0,0,0.15);z-index:20;`;
+  vtext.innerHTML="כָּל הַכָּבוֹד! 🎉<br><span style='font-size:24px'>סִיַּמְנוּ אֶת הַסִּבּוּב!</span>";
+  area.appendChild(vtext);
+  // phase 2 (balloons) done → round end
+  setTimeout(()=>{sent.style.transition="";sent.style.opacity="";showRoundEnd();},2200);
+}
+
+// ══════════════════════════════════════════════
+//  MAZE
+// ══════════════════════════════════════════════
+const CELL=76,COLS=7,ROWS=7;
+let mazeData={},mazePlayer={x:0,y:0},mazeQ=null,mazeAnswered=false;
+
+function startMaze(){
+  G.questions=buildQuestionsForPhase("word2img");G.qIndex=0;
+  showScreen("maze");updatePhaseProgress();loadMazeQuestion();
+}
+function loadMazeQuestion(){
+  mazeQ=G.questions[G.qIndex];mazeAnswered=false;
+  document.getElementById("maze-qnum").textContent="שְׁאֵלָה "+(G.qIndex+1)+" מִתּוֹךְ 5";
+  document.getElementById("maze-word").textContent="➤ "+mazeQ.word;
+  updatePhaseProgress();generateMaze();drawMaze();
+}
+function generateMaze(){
+  mazePlayer={x:0,y:0};
+  mazeData.visualH=[];mazeData.visualV=[];
+  for(let r=0;r<ROWS-1;r++){mazeData.visualH[r]=[];for(let c=0;c<COLS;c++)mazeData.visualH[r][c]=Math.random()<0.22;}
+  for(let r=0;r<ROWS;r++){mazeData.visualV[r]=[];for(let c=0;c<COLS-1;c++)mazeData.visualV[r][c]=Math.random()<0.22;}
+  const positions=shuffle([
+    {x:2,y:1},{x:5,y:1},{x:6,y:2},{x:1,y:3},{x:3,y:4},
+    {x:5,y:3},{x:2,y:5},{x:4,y:6},{x:6,y:5},{x:1,y:6},
+  ]).slice(0,4);
+  let opts=shuffle([...mazeQ.options]);
+  while(opts.length<4)opts.push(pick(ALL_WORDS.map(w=>w.emoji)));
+  opts=opts.slice(0,4);
+  if(!opts.includes(mazeQ.answer))opts[rand(0,3)]=mazeQ.answer;
+  opts=shuffle(opts);
+  const nodes=positions.map((p,i)=>({x:p.x,y:p.y,emoji:opts[i]}));
+  if(!nodes.find(n=>n.emoji===mazeQ.answer))nodes[rand(0,nodes.length-1)].emoji=mazeQ.answer;
+  mazeData.nodes=nodes;
+}
+const CVS_W=COLS*CELL,CVS_H=ROWS*CELL;
+function drawMaze(){
+  const canvas=document.getElementById("maze-canvas");
+  const maxW=Math.min(window.innerWidth-32,540);
+  const scale=maxW/CVS_W;
+  canvas.width=CVS_W;canvas.height=CVS_H;
+  canvas.style.width=maxW+"px";canvas.style.height=(CVS_H*scale)+"px";
+  const ctx=canvas.getContext("2d");
+  ctx.fillStyle="#16213e";ctx.fillRect(0,0,CVS_W,CVS_H);
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    ctx.fillStyle=(r+c)%2===0?"#1a2744":"#1e2d4f";
+    ctx.fillRect(c*CELL,r*CELL,CELL,CELL);
+  }
+  // decorative faint lines
+  ctx.strokeStyle="rgba(255,255,255,0.05)";ctx.lineWidth=2;
+  for(let r=0;r<ROWS-1;r++)for(let c=0;c<COLS;c++){
+    if(mazeData.visualH[r]&&mazeData.visualH[r][c]){ctx.beginPath();ctx.moveTo(c*CELL,(r+1)*CELL);ctx.lineTo((c+1)*CELL,(r+1)*CELL);ctx.stroke();}
+  }
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS-1;c++){
+    if(mazeData.visualV[r]&&mazeData.visualV[r][c]){ctx.beginPath();ctx.moveTo((c+1)*CELL,r*CELL);ctx.lineTo((c+1)*CELL,(r+1)*CELL);ctx.stroke();}
+  }
+  ctx.strokeStyle="var(--gold)";ctx.lineWidth=4;ctx.strokeRect(2,2,CVS_W-4,CVS_H-4);
+
+  // nodes — emoji only, no opaque background
+  mazeData.nodes.forEach(n=>{
+    const cx=n.x*CELL+CELL/2,cy=n.y*CELL+CELL/2;
+    // soft glow ring
+    const grd=ctx.createRadialGradient(cx,cy,0,cx,cy,36);
+    grd.addColorStop(0,"rgba(255,255,255,0.2)");
+    grd.addColorStop(1,"rgba(255,255,255,0)");
+    ctx.fillStyle=grd;ctx.beginPath();ctx.arc(cx,cy,36,0,Math.PI*2);ctx.fill();
+    ctx.font="40px serif";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText(n.emoji,cx,cy);
+  });
+
+  // player
+  const px=mazePlayer.x*CELL+CELL/2,py=mazePlayer.y*CELL+CELL/2;
+  const grd=ctx.createRadialGradient(px,py,4,px,py,26);
+  grd.addColorStop(0,"rgba(255,215,0,0.55)");grd.addColorStop(1,"rgba(255,215,0,0)");
+  ctx.fillStyle=grd;ctx.beginPath();ctx.arc(px,py,26,0,Math.PI*2);ctx.fill();
+  ctx.font="34px serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText("🧒",px,py);
+}
+
+function moveMaze(dx,dy){
+  if(mazeAnswered)return;
+  let nx=Math.max(0,Math.min(COLS-1,mazePlayer.x+dx));
+  let ny=Math.max(0,Math.min(ROWS-1,mazePlayer.y+dy));
+  if(nx===mazePlayer.x&&ny===mazePlayer.y)return;
+  mazePlayer={x:nx,y:ny};drawMaze();
+  const hit=mazeData.nodes.find(n=>n.x===nx&&n.y===ny);
+  if(hit){
+    if(hit.emoji===mazeQ.answer){
+      mazeAnswered=true;playSound("correct");spawnConfetti();
+      G.score+=100;G.streak++;if(G.streak>=3)showStreak(G.streak);
+      recordAnswer(true,mazeQ);updateHUD();
+      showMazeFeedback("✅");
+      setTimeout(()=>{hideMazeFeedback();G.qIndex++;if(G.qIndex>=5)endPhase1();else loadMazeQuestion();},700);
+    }else{
+      // wrong — flash and let child keep moving
+      playSound("wrong");G.streak=0;recordAnswer(false,mazeQ);
+      showMazeFeedback("❌");
+      setTimeout(()=>hideMazeFeedback(),700);
+    }
+  }
+}
+
+document.addEventListener("keydown",e=>{
+  if(!document.getElementById("screen-maze").classList.contains("active"))return;
+  if(e.key==="ArrowLeft"){e.preventDefault();moveMaze(-1,0);}
+  if(e.key==="ArrowRight"){e.preventDefault();moveMaze(1,0);}
+  if(e.key==="ArrowUp"){e.preventDefault();moveMaze(0,-1);}
+  if(e.key==="ArrowDown"){e.preventDefault();moveMaze(0,1);}
+});
+document.getElementById("dp-up").addEventListener("click",()=>moveMaze(0,-1));
+document.getElementById("dp-down").addEventListener("click",()=>moveMaze(0,1));
+document.getElementById("dp-left").addEventListener("click",()=>moveMaze(-1,0));
+document.getElementById("dp-right").addEventListener("click",()=>moveMaze(1,0));
+
+function showMazeFeedback(txt){
+  const f=document.getElementById("maze-feedback");
+  f.textContent=txt;f.style.display="block";f.style.animation="none";void f.offsetHeight;f.style.animation="popBig 0.5s ease forwards";
+}
+function hideMazeFeedback(){document.getElementById("maze-feedback").style.display="none";}
+
+function endPhase1(){
+  const anim=document.getElementById("maze-exit-anim");anim.style.display="flex";
+  const char=document.getElementById("maze-exit-char");
+  char.style.transition="transform 1.4s ease";
+  setTimeout(()=>char.style.transform="translateX(260px)",100);
+  // phase 0 done → go to phase 1 (car)
+  setTimeout(()=>{anim.style.display="none";char.style.transform="";G.phase=1;startPhase();},2400);
+}
+
+// ══════════════════════════════════════════════
+//  CAR — flat 3-lane card design
+// ══════════════════════════════════════════════
+let carQ=null, carLane=1, carDriving=false, carTreeAnim=null;
+const LANE_POS=[16,50,84]; // % left inside road strip
+
+function startCar(){
+  G.questions=buildQuestionsForPhase("img2word");G.qIndex=0;carLane=1;
+  showScreen("car");updatePhaseProgress();
+  loadCarQuestion();
+  startTreeAnim();
+}
+
+function startTreeAnim(){
+  if(carTreeAnim)cancelAnimationFrame(carTreeAnim);
+  const treeData=[];
+  for(let i=0;i<8;i++){
+    treeData.push({side:i%2===0?'L':'R',y:i*14,spd:0.4+Math.random()*0.3,emoji:i%3===0?"🌲":"🌳"});
+  }
+  function animTree(){
+    if(!document.getElementById("screen-car").classList.contains("active")){carTreeAnim=null;return;}
+    const road=document.getElementById("car-road");
+    const strip=document.getElementById("car-road-strip");
+    road.querySelectorAll(".road-tree").forEach(t=>t.remove());
+    const roadLeft=road.getBoundingClientRect().left;
+    const sr=strip.getBoundingClientRect();
+    const sLeft=sr.left-roadLeft;
+    const sRight=sr.right-roadLeft;
+    treeData.forEach(t=>{
+      t.y=(t.y+t.spd)%116;
+      const pct=t.y-4;
+      // skip area near top (signs) — keep trees in middle zone
+      if(pct<15||pct>92){return;}
+      const el=document.createElement("div");el.className="road-tree";
+      el.textContent=t.emoji;
+      el.style.top=pct+"%";
+      el.style.position="absolute";
+      if(t.side==='L') el.style.left=(sLeft-40)+"px";
+      else             el.style.left=(sRight+6)+"px";
+      road.appendChild(el);
+    });
+    carTreeAnim=requestAnimationFrame(animTree);
+  }
+  animTree();
+}
+
+function loadCarQuestion(){
+  carQ=G.questions[G.qIndex];carDriving=false;carLane=1;
+  document.getElementById("car-question-emoji").textContent=carQ.emoji;
+  document.getElementById("car-qnum").textContent="שְׁאֵלָה "+(G.qIndex+1)+" מִתּוֹךְ 5";
+  updatePhaseProgress();
+
+  let opts=shuffle([...carQ.options]).slice(0,3);
+  if(!opts.includes(carQ.answer))opts[rand(0,2)]=carQ.answer;
+  opts=shuffle(opts);
+  carQ._opts=opts;
+
+  for(let i=0;i<3;i++){
+    const s=document.getElementById("car-sign-"+i);
+    s.textContent=opts[i];s.dataset.idx=i;
+    s.className="car-sign"+(i===1?" selected":"");
+  }
+  // reset car to bottom center
+  const icon=document.getElementById("car-icon");
+  icon.style.transition="none";
+  icon.style.bottom="14px";icon.style.opacity="1";
+  positionCarIcon(1);
+  const goBtn=document.getElementById("car-go-btn");
+  goBtn.disabled=false;goBtn.textContent="נְסַע! ▶";
+}
+
+function positionCarIcon(lane){
+  const pct=[16.6,50,83.3][lane];
+  const icon=document.getElementById("car-icon");
+  icon.style.left=pct+"%";
+  icon.style.transform="translateX(-50%)";
+}
+
+function selectCarLane(i){
+  if(carDriving)return;
+  carLane=i;
+  for(let j=0;j<3;j++){
+    const s=document.getElementById("car-sign-"+j);
+    if(j===i)s.classList.add("selected");else s.classList.remove("selected");
+  }
+  positionCarIcon(i);
+}
+
+// no arrow buttons - selection only via sign click or keyboard
+for(let i=0;i<3;i++){
+  document.getElementById("car-sign-"+i).addEventListener("click",()=>selectCarLane(i));
+  document.getElementById("car-sign-"+i).addEventListener("touchend",e=>{e.preventDefault();selectCarLane(i);},{passive:false});
+}
+
+function goButtonClick(){
+  if(carDriving)return;
+  const goBtn=document.getElementById("car-go-btn");
+  goBtn.disabled=true;carDriving=true;
+  const chosenWord=carQ._opts[carLane];
+  const correct=chosenWord===carQ.answer;
+  const sign=document.getElementById("car-sign-"+carLane);
+  const icon=document.getElementById("car-icon");
+  // animate car driving UP toward the sign
+  icon.style.transition="bottom 0.6s ease-in, left 0.22s cubic-bezier(0.3,0,0.7,1)";
+  icon.style.bottom="85%";
+  if(correct){
+    setTimeout(()=>{
+      sign.classList.add("correct-flash");
+      icon.style.transition="bottom 0.25s ease-out, opacity 0.2s";
+      icon.style.bottom="92%";icon.style.opacity="0";
+      playSound("correct");spawnConfetti();
+      G.score+=100;G.streak++;if(G.streak>=3)showStreak(G.streak);
+      recordAnswer(true,carQ);updateHUD();
+    },620);
+    setTimeout(()=>{
+      icon.style.transition="none";icon.style.bottom="14px";icon.style.opacity="1";
+      G.qIndex++;if(G.qIndex>=5){endPhase2();return;}
+      loadCarQuestion();
+    },1100);
+  }else{
+    setTimeout(()=>{
+      sign.classList.add("wrong-shake");
+      playSound("wrong");G.streak=0;recordAnswer(false,carQ);
+      const flash=document.createElement("div");flash.className="balloon-wrong-flash";document.body.appendChild(flash);
+      // drive back down
+      icon.style.transition="bottom 0.45s ease-out";
+      icon.style.bottom="14px";
+      setTimeout(()=>{
+        flash.remove();sign.classList.remove("wrong-shake");
+        carDriving=false;goBtn.disabled=false;goBtn.textContent="נְסַע שׁוּב! ▶";
+      },500);
+    },620);
+  }
+}
+
+document.getElementById("car-go-btn").addEventListener("click",goButtonClick);
+document.addEventListener("keydown",e=>{
+  if(!document.getElementById("screen-car").classList.contains("active"))return;
+  // בעברית (RTL): חץ שמאל = ויזואלית שמאל = index גבוה יותר (2→0 RTL)
+  // נתיב 0 = קצה ימין במסך RTL, נתיב 2 = קצה שמאל
+  // פשוט: חץ שמאל → lane-1, חץ ימין → lane+1 (LTR logic, matches visual in LTR road)
+  if(e.key==="ArrowLeft"){e.preventDefault();selectCarLane(Math.max(0,carLane-1));}
+  else if(e.key==="ArrowRight"){e.preventDefault();selectCarLane(Math.min(2,carLane+1));}
+  else if(e.key==="ArrowUp"||e.key===" "){e.preventDefault();goButtonClick();}
+});
+
+function endPhase2(){
+  if(carTreeAnim){cancelAnimationFrame(carTreeAnim);carTreeAnim=null;}
+  const anim=document.getElementById("car-finish-anim");anim.style.display="flex";
+  const emoji=document.getElementById("car-finish-emoji");
+  emoji.style.transition="none";emoji.style.transform="translateX(-180px)";
+  setTimeout(()=>{emoji.style.transition="transform 1s cubic-bezier(0.2,0.8,0.3,1)";emoji.style.transform="translateX(0)";},100);
+  setTimeout(()=>{emoji.textContent="👨";document.getElementById("car-finish-text").textContent="כָּל הַכָּבוֹד, "+G.name+"! ✅";spawnConfetti();},1200);
+  // phase 1 done → go to phase 2 (balloons)
+  setTimeout(()=>{anim.style.display="none";emoji.style.transform="";emoji.textContent="🚗";G.phase=2;startPhase();},3000);
+}
+
+// ══════════════════════════════════════════════
+//  ROUND END
+// ══════════════════════════════════════════════
+function showRoundEnd(){
+  document.getElementById("hud").classList.remove("visible");
+  document.getElementById("phase-progress").className="";
+  document.getElementById("diff-badge").className="";
+  spawnConfetti();
+  const msgs=["מְדַהִים! אַתָּה אַלּוּף!","כָּל הַכָּבוֹד! עָשִׂיתָ עֲבוֹדָה נְהֶדֶרֶת!","וָאוּ! אַתָּה קוֹרֵא כְּמוֹ גָּדוֹל!","יֶשׁ! אַתָּה מַמְשִׁיךְ כְּמוֹ אַלּוּף!"];
+  document.getElementById("re-title").textContent="סִיַּמְתָּ סִבּוּב "+G.round+" 🎉";
+  document.getElementById("re-score").textContent=G.score;
+  document.getElementById("re-sub").textContent=pick(msgs);
+  const recap=document.getElementById("mistake-recap");recap.innerHTML="";
+  if(G.mistakes.length>0){
+    const title=document.createElement("div");title.className="recap-title";
+    title.textContent="כָּאן הָיוּ קְשָׁיִים — כְּדַאי לְחַזֵּר:";recap.appendChild(title);
+    G.mistakes.slice(0,5).forEach(m=>{
+      const item=document.createElement("div");item.className="recap-item";
+      const phases=["🎈","🌀","🚗"];
+      item.innerHTML=`<div class="recap-emoji">${m.emoji||"📌"}</div><div class="recap-info"><div class="recap-asked">${phases[m.phase]||""} שָׁאַלְנוּ עַל...</div><div class="recap-correct">✅ הַתְּשׁוּבָה: ${m.word}</div></div>`;
+      recap.appendChild(item);
+    });
+  }
+  showScreen("roundend");
+}
+
+document.getElementById("btn-continue").addEventListener("click",()=>{document.getElementById("hud").classList.add("visible");startNewRound();});
+document.getElementById("btn-quit").addEventListener("click",()=>{document.getElementById("hud").classList.remove("visible");showScreen("entry");});
+
+// shake keyframe
+const shakeStyle=document.createElement("style");
+shakeStyle.textContent="@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}";
+document.head.appendChild(shakeStyle);
+
+// init car icon position on load (after DOM ready)
+window.addEventListener('resize',()=>{
+  if(document.getElementById("screen-car").classList.contains("active"))positionCarIcon(carLane);
+});
+</script>
+</body>
+</html>
